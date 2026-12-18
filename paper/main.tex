@@ -1,0 +1,946 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.35cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Herm}{\operatorname{Herm}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calPt}{\tilde{\mathcal{P}}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+
+\title{\textbf{Basic Semialgebraic Dichotomy for Bipartite Separability\\ and Resolution of the Mallick and Ghosh Conjectures\\ on Universal PPT Entanglement Witnesses}}
+
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the exact basic-semialgebraic classification of bipartite separable quantum states and unconditionally resolve Conjectures~I, II, and~III of Mallick and Ghosh [\emph{Phys.\ Rev.\ A} \textbf{96}, 052323 (2017)] in every finite bipartite dimension $d_A \times d_B$.
+First (Theorem~\ref{thm:dichotomy}), we prove that the set $\calS_{d_A,d_B}$ of bipartite separable density matrices in $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ is a basic closed semialgebraic set if and only if $d_A d_B \le 6$.
+Whereas the Peres and Horodecki criterion provides a finite principal-minor description for $d_A d_B \le 6$, every dimension with $d_A d_B > 6$ reduces via isometric embedding to the two minimal obstructions $(2,4)$ and $(3,3)$.
+In both minimal cases we construct an explicit two-dimensional symmetry-invariant affine slice $\Pi$ whose separable boundary contains a smooth open arc of an irreducible plane conic $g(x,y)=0$ lying strictly inside the interior of the positive partial transpose (PPT) region $\calP \cap \Pi$, while the same conic passes through a smooth point strictly inside $\intr(\calS \cap \Pi)$.
+For $2\times 4$, the binary octahedral $2O$-invariant slice yields an exact rational ellipse $g_{2\times 4}(x,y)=(3x-1)^2-4y(1-x-y)=0$ certified by a one-parameter witness family $W_{2\times 4}(t)$ whose $4\times 4$ partial contraction has an explicit quartic characteristic polynomial non-negative by Descartes' rule of signs on $t\in[0,1/3]$, crossing $\intr(\calS\cap\Pi_{2O})$ at $(4/9,1/2)$.
+For $3\times 3$, an order-36 local-Clifford invariant Bell-diagonal slice yields an exact parabola $g_{3\times 3}(x,y)=(5x+4y-3)^2-4x=0$ passing directly through the maximally mixed state $I_9/9=(1/9,4/9)$, certified on the open arc $s\in[1/4,27/100]$ by an exact five-term rational Hermitian sum-of-squares identity over $\QQ(s)$ for $\|u\|^2\det(B_{3\times 3}(u;s))$ with strictly positive Bernstein coefficients.
+Combining these slices with an elementary resultant-based real-algebraic obstruction lemma (Lemma~\ref{lem:obstruction}) resolves Conjectures~I and~II unconditionally for all $d_A d_B > 6$ and all finite copy tuples $(n_1,\dots,n_K)$ (Theorem~\ref{thm:conj12}), and proves Conjecture~III ($\calS'^{(n)}_{AB}\cap\calPt'^{(n)}_{AB}\neq\emptyset$) for all $n\in\NN$ and all $d_A d_B > 6$ (Theorem~\ref{thm:conj3}(a)), strengthening Mallick and Ghosh's $d_A,d_B\ge 3$ hypothesis to include $2\times 4$ and $4\times 2$.
+Simultaneously, we disprove the two-state convex-combination equation stated immediately after Conjecture~III in \cite{MallickGhosh2017} for every $n\ge 2$ and every dimension (Theorem~\ref{thm:conj3}(b)), proving that at least three PPT entangled states are always necessary, and establish exact sharpness $k_{\min}(2)=3$ for $d_A\ge 2, d_B\ge 4$ (and $d_A\ge 4, d_B\ge 2$) via an explicit rational three-state certificate in $2\times 4$ (Theorem~\ref{thm:conj3}(c)).
+Finally, we prove by Schur and Weyl duality that for $n=2$ the local-unitary twirl $\Phi_2(\rho)$ of any bipartite state (including maximally entangled NPT states) belongs to the full two-copy separable set $\calS_{A_2 B_2}$ (Theorem~\ref{thm:twirl}), explaining why Conjecture~III requires the strictly smaller tensor-power hull $\calS'^{(n)}_{AB}\subsetneq \calS_{A_n B_n}$.
+All algebraic identities, Bernstein positivity certificates, and rational moment equalities are independently verified by zero-float symbolic Python, 50-digit \texttt{mpmath} checks, adversarial \texttt{pytest} controls, and a pure \texttt{Init}-only Lean~4.36.0 formalization.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Deciding whether a bipartite quantum state $\rho \in \calD_{AB} := \{\rho \in \Herm(\CC^{d_A}\otimes\CC^{d_B}) : \rho \succeq 0,\, \Tr(\rho)=1\}$ belongs to the convex set $\calS_{AB}$ of separable states is a central problem in quantum information theory \cite{Werner1989,Horodecki2009,Gurvits2003}.
+For two-qubit and qubit-qutrit systems ($d_A d_B \le 6$), the Peres and Horodecki positive partial transpose (PPT) criterion \cite{Peres1996,Horodecki1996} proves that $\calS_{AB} = \calP_{AB} := \{\rho \in \calD_{AB} : \rho^{T_B} \succeq 0\}$.
+Consequently, when $d_A d_B \le 6$, the separable set $\calS_{AB}$ is cut out inside the real affine hyperplane $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ by finitely many polynomial inequalities, namely the non-negativity of all principal minors of $\rho$ and $\rho^{T_B}$.
+Moreover, for $2\times 2$ states, Augusiak, Demianowicz, and Horodecki \cite{Augusiak2008} showed that the single degree-4 polynomial $\det(\rho^{T_B})$ furnishes a universal four-copy entanglement witness.
+In stark contrast, whenever $d_A d_B > 6$, Horodecki \cite{Horodecki1997} established the existence of PPT entangled states $\calPt_{AB} := \calP_{AB} \setminus \calS_{AB} \neq \emptyset$.
+
+Motivated by measurement-device-independent entanglement witnesses (MDI-EWs) \cite{Buscemi2012,Branciard2013}, Mallick and Ghosh \cite{MallickGhosh2017} constructed universal multi-copy MDI witnesses for negative partial transpose (NPT) states using symmetric invariants of $\rho^{T_B}$, and formulated three open conjectures in the section ``Witnessing an arbitrary PPT entangled state of a given bipartite system'' (Section~V of \texttt{arXiv:1506.03985}) asserting that no analogous universal witness can exist for PPT entangled states:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Conjecture~I (\cite{MallickGhosh2017}):} If $d_A d_B > 6$, there cannot exist one (or finitely many) universal entanglement witness operator(s) detecting entanglement in an arbitrary PPT entangled state $\rho_{AB}$ that can be realized in an MDI way.
+  \item \textbf{Conjecture~II (\cite{MallickGhosh2017}):} For any bipartite system with $d_A d_B > 6$ and any copy number $n \ge 1$, there cannot exist one (or finitely many) universal entanglement witness operator(s) on $(\calH_A\otimes\calH_B)^{\otimes n}$ detecting all PPT entangled states $\rho_{AB} \in \calPt_{AB}$.
+  \item \textbf{Conjecture~III (\cite{MallickGhosh2017}):} Defining the $n$-copy convex hulls
+  \begin{equation}
+  \label{eq:copy_hulls}
+    \calS'^{(n)}_{AB} := \conv\bigl\{\sigma^{\otimes n} : \sigma \in \calS_{AB}\bigr\},
+    \qquad
+    \calPt'^{(n)}_{AB} := \conv\bigl\{\rho^{\otimes n} : \rho \in \calPt_{AB}\bigr\},
+  \end{equation}
+  one has $\calS'^{(n)}_{AB} \cap \calPt'^{(n)}_{AB} \neq \emptyset$ for all $n \in \NN$ whenever $d_A, d_B \ge 3$.
+\end{itemize}
+Immediately following Conjecture~III, Mallick and Ghosh wrote their two-state convex-combination equation (Eq.~(23) in \texttt{arXiv:1506.03985}), interpreting Conjecture~III as saying that there always exist at least two states $\rho^{(\alpha)}_{AB}, \rho^{(\beta)}_{AB} \in \calPt_{AB}$ and $p \in (0,1)$ such that
+\begin{equation}
+\label{eq:mg19}
+  p\bigl(\rho^{(\alpha)}_{AB}\bigr)^{\otimes n} + (1-p)\bigl(\rho^{(\beta)}_{AB}\bigr)^{\otimes n}
+  = \sum_r p_r \bigl(\sigma^{(r)}_{AB}\bigr)^{\otimes n}
+\end{equation}
+with $\sigma^{(r)}_{AB} \in \calS_{AB}$, $p_r \ge 0$, $\sum_r p_r = 1$.
+
+From the perspective of real algebraic geometry, Conjecture~II is tightly linked to a fundamental structural question: \emph{in which dimensions $(d_A, d_B)$ is $\calS_{d_A,d_B}$ a basic closed semialgebraic set?}
+Recall that a subset $C \subset \RR^N$ is \emph{basic closed semialgebraic} if there exist finitely many polynomials $f_1,\dots,f_K \in \RR[z_1,\dots,z_N]$ such that $C = \{z \in \RR^N : f_1(z) \ge 0,\dots, f_K(z) \ge 0\}$.
+By the Tarski and Seidenberg theorem, $\calS_{d_A,d_B}$ is always semialgebraic (as the image of a compact algebraic set under a polynomial map).
+Fawzi \cite{Fawzi2021} proved that $\calS_{d_A,d_B}$ is not semidefinite representable (not the linear projection of a spectrahedron) for $d_A d_B > 6$.
+However, non-SDP-representability does not by itself rule out basic closedness: many non-SDP-representable convex bodies (for instance, certain higher-degree algebraic sublevel sets) are basic closed semialgebraic, whereas conversely basic closedness does not imply SDP-representability.
+Conversely, disproving basic closedness inside $\calP_{d_A,d_B}$ directly rules out every finite family of polynomial inequalities separating $\calS_{d_A,d_B}$ from $\calPt_{d_A,d_B}$ and, via finite-dimensional Hahn and Banach separation on Veronese images, directly resolves Conjectures~I, II, and~III simultaneously.
+
+\subsection{Main results}
+
+Let $\Herm_1(\CC^{d_A}\otimes\CC^{d_B}) := \{X \in \Herm(\CC^{d_A}\otimes\CC^{d_B}) : \Tr(X)=1\}$ be equipped with the Hilbert and Schmidt inner product.
+Our four main theorems deliver a complete, unconditional, all-dimension resolution.
+
+\begin{theorem}[Exact Basic-Semialgebraic Dichotomy]
+\label{thm:dichotomy}
+Let $d_A, d_B \ge 2$ be integers. The set $\calS_{d_A,d_B}$ of bipartite separable states is a basic closed semialgebraic set in $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ if and only if $d_A d_B \le 6$.
+More strongly, whenever $d_A d_B > 6$, there does not exist any finite family of real polynomials $f_1,\dots,f_K$ on $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ such that
+\begin{equation}
+\label{eq:basic_rel}
+  \calS_{d_A,d_B} = \bigl\{\rho \in \calP_{d_A,d_B} : f_j(\rho) \ge 0 \text{ for all } j = 1,\dots,K\bigr\}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Resolution of Mallick and Ghosh Conjectures~I and~II]
+\label{thm:conj12}
+Let $d_A, d_B \ge 2$ satisfy $d_A d_B > 6$. For every integer $K \ge 1$ and every finite tuple of copy numbers $(n_1,\dots,n_K) \in \NN^K$, there do not exist Hermitian operators $W_j \in \Herm\bigl((\CC^{d_A}\otimes\CC^{d_B})^{\otimes n_j}\bigr)$ ($j=1,\dots,K$) such that
+\begin{align}
+  \Tr\bigl(W_j \sigma^{\otimes n_j}\bigr) &\ge 0 && \forall\, \sigma \in \calS_{AB},\ \forall\, j \in \{1,\dots,K\}, \label{eq:ew_sep}\\
+  \min_{1\le j\le K} \Tr\bigl(W_j \rho^{\otimes n_j}\bigr) &< 0 && \forall\, \rho \in \calPt_{AB}. \label{eq:ew_ppte}
+\end{align}
+In particular, both Conjecture~II and Conjecture~I of Mallick and Ghosh \cite{MallickGhosh2017} hold unconditionally for all $d_A d_B > 6$.
+\end{theorem}
+
+\begin{theorem}[Resolution of Conjecture~III, Disproof of the Two-State Formula \eqref{eq:mg19}, and Sharpness]
+\label{thm:conj3}
+Let $d_A, d_B \ge 2$ satisfy $d_A d_B > 6$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \textbf{Unconditional validity of Conjecture~III for all $d_A d_B > 6$:} For every $n \in \NN$,
+  \begin{equation}
+    \calS'^{(n)}_{AB} \cap \calPt'^{(n)}_{AB} \neq \emptyset.
+  \end{equation}
+  In fact, the intersection already occurs inside an explicit two-dimensional symmetry-invariant affine slice $\Pi \subset \Herm_1(\CC^{d_A}\otimes\CC^{d_B})$. This proves Conjecture~III of \cite{MallickGhosh2017} and strengthens its hypothesis $d_A,d_B \ge 3$ to all $d_A d_B > 6$ (including $2\times 4$ and $4\times 2$).
+  \item \textbf{Disproof of the two-state support equation \eqref{eq:mg19} for all $n \ge 2$:} For every $n \ge 2$ and every pair of integers $d_A, d_B \ge 2$, there do \emph{not} exist $\rho_1, \rho_2 \in \calPt_{AB}$ and $p \in [0,1]$ such that $p\rho_1^{\otimes n} + (1-p)\rho_2^{\otimes n} \in \calS'^{(n)}_{AB}$. Equivalently, the minimum number $k_{\min}(n)$ of PPT entangled states in any finite convex representation of an element of $\calS'^{(n)}_{AB}\cap\calPt'^{(n)}_{AB}$ satisfies $k_{\min}(n) \ge 3$ for all $n \ge 2$.
+  \item \textbf{Exact sharpness $k_{\min}(2) = 3$ for $d_A \ge 2, d_B \ge 4$ (or $d_A \ge 4, d_B \ge 2$):} Inside the binary octahedral slice $\Pi_{2O} \subset \Herm_1(\CC^2\otimes\CC^4)$, there exist three explicit rational strictly PPT entangled states $\rho_1,\rho_2,\rho_3 \in \calPt_{2\times 4}\cap\Pi_{2O}$, four explicit separable states $\sigma_1,\dots,\sigma_4 \in \calS_{2\times 4}\cap\Pi_{2O}$, and strictly positive rational weights $p_1,p_2,p_3$ and $q_1,q_2,q_3,q_4$ summing to $1$ such that $\sum_{\alpha=1}^3 p_\alpha \rho_\alpha^{\otimes 2} = \sum_{r=1}^4 q_r \sigma_r^{\otimes 2}$ identically. Hence $k_{\min}(2) = 3$ is exact.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal Two-Copy Local-Unitary Twirl Separability]
+\label{thm:twirl}
+Let $d_A, d_B \ge 2$ be arbitrary and let $\rho \in \calD_{AB}$ be any bipartite state (including any maximally entangled NPT state). Its two-copy local-unitary twirl
+\begin{equation}
+\label{eq:twirl_def}
+  \Phi_2(\rho) := \int_{\mathrm{U}(d_A)\times \mathrm{U}(d_B)} (U\otimes V)^{\otimes 2}\,\rho^{\otimes 2}\,(U^\dagger\otimes V^\dagger)^{\otimes 2}\,dU\,dV
+\end{equation}
+belongs to the full two-copy separable set $\calS_{A_2 B_2}$ across the bipartition $A_1 A_2 \mid B_1 B_2$, and admits a finite convex decomposition $\Phi_2(\rho) = \sum_{j=1}^m \mu_j \tilde{\rho}_j^{\otimes 2}$ with $\tilde{\rho}_j = (U_j\otimes V_j)\rho(U_j^\dagger\otimes V_j^\dagger)$, $\mu_j > 0$, $\sum_{j=1}^m \mu_j = 1$, and $m \le \binom{(d_A d_B)^2 + 1}{2}$.
+In particular, $\calS_{A_2 B_2}$ intersects the two-copy convex hull of every local-unitary orbit (including NPT orbits), demonstrating why Conjecture~III depends essentially on restricting to the proper subset $\calS'^{(n)}_{AB} \subsetneq \calS_{A_n B_n}$.
+\end{theorem}
+
+\subsection{Outline and verification architecture}
+
+Section~\ref{sec:obstruction} establishes the elementary Real-Algebraic Obstruction Lemma (Lemma~\ref{lem:obstruction}) and the dimension reduction lemma (Lemma~\ref{lem:embed}).
+Section~\ref{sec:2x4} presents the complete $2\times 4$ binary octahedral construction.
+Section~\ref{sec:3x3} presents the complete $3\times 3$ local-Clifford Bell-diagonal construction, including the exact five-term rational Hermitian sum-of-squares certificate over $\QQ(s)$ and its Bernstein positivity proof on $[1/4, 27/100]$.
+Section~\ref{sec:proofs} combines these ingredients to prove Theorems~\ref{thm:dichotomy}, \ref{thm:conj12}, \ref{thm:conj3}, and~\ref{thm:twirl}.
+Section~\ref{sec:verification} documents the independent multi-layer verification architecture (Table~\ref{tab:coverage} and Table~\ref{tab:lean}).
+Appendix~\ref{app:certificates} records the explicit five-term $3\times 3$ SOS polynomial basis, the exact Bernstein expansions, the full rational $n=2$ intersection certificate, and reproduction instructions.
+
+\section{Real-Algebraic Obstruction and Dimension Reduction}
+\label{sec:obstruction}
+
+The backbone of Theorems~\ref{thm:dichotomy}, \ref{thm:conj12}, and~\ref{thm:conj3}(a) is a completely elementary plane real-algebraic obstruction requiring neither Tarski and Seidenberg quantifier elimination nor the Positivstellensatz.
+
+\begin{lemma}[Real-Algebraic Obstruction Lemma]
+\label{lem:obstruction}
+Let $C \subset P \subset \RR^2$ be subsets with $C$ closed, and let $g \in \RR[x,y]$ be an irreducible polynomial over $\RR$ with regular real locus $Z_{\mathrm{reg}}(g) := \{p \in \RR^2 : g(p) = 0,\ \nabla g(p) \neq 0\}$. Suppose that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item There is a nonempty smooth open arc $U \subset Z_{\mathrm{reg}}(g) \cap \partial C$ such that for every $q \in U$ and every $\epsilon > 0$, the open ball $B_\epsilon(q)$ intersects both $C \setminus Z(g)$ and $(P \setminus C) \setminus Z(g)$;
+  \item There is a smooth interior point $p_{\mathrm{int}} \in Z_{\mathrm{reg}}(g) \cap \intr(C)$.
+\end{enumerate}
+Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item There does not exist any finite family $f_1,\dots,f_K \in \RR[x,y]$ such that $f_j(p) \ge 0$ for all $p \in C$ and all $j \in \{1,\dots,K\}$, while $\min_{1\le j\le K} f_j(p) < 0$ for all $p \in P \setminus C$.
+  \item There does not exist any nonzero polynomial $f \in \RR[x,y]$ such that $f(p) \ge 0$ for all $p \in C$ and $f(p) \le 0$ for all $p \in P \setminus C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first establish a divisibility and parity claim for any nonzero polynomial $f \in \RR[x,y]$ satisfying $f \ge 0$ on $C$ whose real zero set $Z_\RR(f)$ meets $U$ in infinitely many points.
+
+\emph{Claim:} For any nonzero $f \in \RR[x,y]$ with $f \ge 0$ on $C$ and $|Z_\RR(f) \cap U| = \infty$, the polynomial $g$ divides $f$ in $\RR[x,y]$ with \emph{even} multiplicity: $f = g^{2k} h$ for some integer $k \ge 1$ and $h \in \RR[x,y]$ with $g \nmid h$. Moreover, $Z_\RR(g) \cap Z_\RR(h)$ is finite, and for every $q \in U \setminus Z_\RR(h)$ one has $h(q) > 0$.
+
+\emph{Proof of Claim.}
+Since $U \subset Z_{\mathrm{reg}}(g)$ is a smooth arc, after possibly interchanging $x$ and $y$ there is an open subarc $U' \subset U$ containing infinitely many points of $Z_\RR(f) \cap U$ on which $\partial_y g \neq 0$.
+In particular, $\deg_y(g) \ge 1$, and by the implicit function theorem $U'$ is locally a graph $y = \phi(x)$ over an open interval, so the points of $Z_\RR(f) \cap U'$ have infinitely many distinct $x$-coordinates.
+View $f, g$ as polynomials in $y$ over the unique factorization domain $\RR[x]$, and form their $y$-resultant $R(x) := \Res_y(f,g) \in \RR[x]$.
+At every point $(x_0, y_0) \in Z_\RR(f) \cap U'$ where the leading $y$-coefficients of $f$ and $g$ do not both vanish (true for all but finitely many $x_0$), $f(x_0, y)$ and $g(x_0, y)$ share the root $y_0$, hence $R(x_0) = 0$.
+Since $R$ has infinitely many real roots, $R \equiv 0$ in $\RR[x]$.
+By Gauss's lemma and the resultant theorem over the UFD $\RR[x]$, $f$ and $g$ share a nonconstant common factor in $\RR[x,y]$ of positive $y$-degree.
+Because $g$ is irreducible in $\RR[x,y]$, it follows that $g \mid f$ in $\RR[x,y]$.
+
+Write $f = g^m h$ with $m \ge 1$ and $g \nmid h$ in $\RR[x,y]$.
+We next show that $Z_\RR(g) \cap Z_\RR(h)$ is finite.
+If $\deg_y(h) = 0$, then $h \in \RR[x] \setminus \{0\}$ has finitely many real roots $x_0$; for each such $x_0$, $g(x_0,y)$ is not identically zero in $y$ (otherwise $x - x_0 \mid g$, contradicting irreducibility of $g$ since $\deg_y(g) \ge 1$), so $Z_\RR(g) \cap Z_\RR(h)$ is finite.
+If $\deg_y(h) \ge 1$, then $\Res_y(g, h) \in \RR[x]$ is not identically zero (otherwise $g \mid h$ by the same resultant argument), so again $Z_\RR(g) \cap Z_\RR(h)$ has finitely many $x$-coordinates and hence finitely many points.
+
+Now suppose toward a contradiction that $m$ is odd.
+By hypothesis~(ii) and the implicit function theorem, $Z_{\mathrm{reg}}(g) \cap \intr(C)$ contains a smooth open arc $V$ through $p_{\mathrm{int}}$.
+Since $Z_\RR(g) \cap Z_\RR(h)$ is finite, we may select $q \in V \setminus Z_\RR(h)$, so $g(q)=0$, $\nabla g(q) \neq 0$, $h(q) \neq 0$, and $q \in \intr(C)$.
+Along the normal line $\gamma(\tau) := q + \tau \nabla g(q)$ we have $\gamma(\tau) \in \intr(C)$ for all sufficiently small $|\tau|$, $h(\gamma(\tau))$ retains the nonzero sign of $h(q)$, and $g(\gamma(\tau)) = \tau \|\nabla g(q)\|^2 + O(\tau^2)$ changes sign across $\tau = 0$.
+Because $m$ is odd, $f(\gamma(\tau)) = g(\gamma(\tau))^m h(\gamma(\tau))$ takes strictly negative values for small $\tau$ of one sign, contradicting $f \ge 0$ on $C$.
+Thus $m = 2k$ is even.
+
+Finally, let $q \in U \setminus Z_\RR(h)$. By continuity, $h$ has constant nonzero sign $\sigma \in \{+1,-1\}$ on some ball $B_\epsilon(q)$.
+By hypothesis~(i), there exists $r \in B_\epsilon(q) \cap (C \setminus Z(g))$.
+Then $g(r)^{2k} > 0$, so $0 \le f(r) = g(r)^{2k} h(r)$ forces $\sigma = +1$, i.e., $h(q) > 0$. This proves the Claim.
+
+\medskip
+\emph{Proof of (b).}
+Suppose $f \in \RR[x,y] \setminus \{0\}$ satisfies $f \ge 0$ on $C$ and $f \le 0$ on $P \setminus C$.
+For every $q \in U$, hypothesis~(i) gives sequences in $C$ and $P \setminus C$ converging to $q$; continuity yields $0 \le f(q) \le 0$, so $U \subset Z_\RR(f)$.
+By the Claim, $f = g^{2k} h$ with $k \ge 1$, $Z_\RR(g) \cap Z_\RR(h)$ finite, and $h(q) > 0$ for any $q \in U \setminus Z_\RR(h)$.
+Choosing $\epsilon > 0$ so that $h > 0$ on $B_\epsilon(q)$ and picking $r \in B_\epsilon(q) \cap ((P\setminus C)\setminus Z(g))$ via hypothesis~(i), we obtain $f(r) = g(r)^{2k} h(r) > 0$, contradicting $f(r) \le 0$.
+
+\medskip
+\emph{Proof of (a).}
+Suppose $f_1,\dots,f_K \in \RR[x,y]$ satisfy $f_j \ge 0$ on $C$ for all $j$ and $\min_j f_j < 0$ on $P \setminus C$.
+We may discard any identically zero $f_j$ without affecting the conditions.
+Partition $\{1,\dots,K\} = J_{\mathrm{fin}} \sqcup J_{\mathrm{inf}}$ according to whether $|Z_\RR(f_j) \cap U|$ is finite or infinite.
+For each $j \in J_{\mathrm{inf}}$, the Claim gives $f_j = g^{2k_j} h_j$ with $Z_\RR(g) \cap Z_\RR(h_j)$ finite and $h_j > 0$ on $U \setminus Z_\RR(h_j)$.
+Define the finite exceptional subset
+\[
+  E := \Bigl(\bigcup_{j \in J_{\mathrm{fin}}} (U \cap Z_\RR(f_j))\Bigr)
+  \;\cup\;
+  \Bigl(\bigcup_{j \in J_{\mathrm{inf}}} (U \cap Z_\RR(h_j))\Bigr) \subset U.
+\]
+Since $U$ is infinite, pick $q \in U \setminus E$.
+For every $j \in J_{\mathrm{fin}}$ we have $f_j(q) > 0$ (as $q \in C$ and $q \notin Z_\RR(f_j)$), so $f_j > 0$ on a ball $B_{\epsilon_j}(q)$.
+For every $j \in J_{\mathrm{inf}}$ we have $h_j(q) > 0$, so $h_j > 0$ and hence $f_j = g^{2k_j} h_j \ge 0$ on a ball $B_{\epsilon_j}(q)$.
+Setting $\epsilon := \min_{1\le j\le K} \epsilon_j > 0$, every $f_j$ is non-negative on all of $B_\epsilon(q)$.
+By hypothesis~(i), $B_\epsilon(q)$ contains a point $r \in P \setminus C$, for which $\min_{1\le j\le K} f_j(r) \ge 0$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Isometric Dimension Reduction]
+\label{lem:embed}
+Let $2 \le d_0 \le d_A$ and $2 \le d_1 \le d_B$, and let $V_A : \CC^{d_0} \hookrightarrow \CC^{d_A}$ and $V_B : \CC^{d_1} \hookrightarrow \CC^{d_B}$ be linear isometries ($V_A^\dagger V_A = I_{d_0}$, $V_B^\dagger V_B = I_{d_1}$).
+Define the real-linear affine embedding $\iota : \Herm_1(\CC^{d_0}\otimes\CC^{d_1}) \to \Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ by $\iota(\rho) := (V_A\otimes V_B)\rho(V_A^\dagger\otimes V_B^\dagger)$.
+Then for every $\rho \in \calD_{d_0,d_1}$ and every $n \in \NN$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\iota(\rho) \in \calS_{d_A,d_B} \iff \rho \in \calS_{d_0,d_1}$;
+  \item $\iota(\rho) \in \calP_{d_A,d_B} \iff \rho \in \calP_{d_0,d_1}$, and hence $\iota(\rho) \in \calPt_{d_A,d_B} \iff \rho \in \calPt_{d_0,d_1}$;
+  \item $\iota^{\otimes n}\bigl(\calS'^{(n)}_{d_0,d_1} \cap \calPt'^{(n)}_{d_0,d_1}\bigr) \subseteq \calS'^{(n)}_{d_A,d_B} \cap \calPt'^{(n)}_{d_A,d_B}$, where $\iota^{\otimes n}(X) := (V_A^{\otimes n}\otimes V_B^{\otimes n}) X ((V_A^\dagger)^{\otimes n}\otimes (V_B^\dagger)^{\otimes n})$.
+\end{enumerate}
+Moreover, every pair $(d_A, d_B)$ with $d_A, d_B \ge 2$ and $d_A d_B > 6$ satisfies either $(d_A \ge 3,\, d_B \ge 3)$, $(d_A \ge 2,\, d_B \ge 4)$, or $(d_A \ge 4,\, d_B \ge 2)$.
+\end{lemma}
+
+\begin{proof}
+For (a), if $\rho = \sum_i p_i |\alpha_i\rangle\langle\alpha_i|\otimes|\beta_i\rangle\langle\beta_i| \in \calS_{d_0,d_1}$, then $\iota(\rho) = \sum_i p_i |V_A\alpha_i\rangle\langle V_A\alpha_i|\otimes|V_B\beta_i\rangle\langle V_B\beta_i|$ belongs to $\calS_{d_A,d_B}$.
+Conversely, if $\iota(\rho) = \sum_i p_i |a_i\rangle\langle a_i|\otimes|b_i\rangle\langle b_i| \in \calS_{d_A,d_B}$ with $p_i > 0$, then conjugating by $V_A^\dagger\otimes V_B^\dagger$ recovers $\rho = \sum_i p_i |V_A^\dagger a_i\rangle\langle V_A^\dagger a_i|\otimes|V_B^\dagger b_i\rangle\langle V_B^\dagger b_i|$.
+Since $\iota(\rho)$ is supported on $\im(V_A)\otimes\im(V_B)$, each $|a_i\rangle\otimes|b_i\rangle \in \im(V_A)\otimes\im(V_B)$, whence $\|V_A^\dagger a_i\|=\|a_i\|=1$ and $\|V_B^\dagger b_i\|=\|b_i\|=1$, showing $\rho \in \calS_{d_0,d_1}$.
+For (b), partial transposition in any computational basis extending the columns of $V_B$ yields $\iota(\rho)^{T_B} = (V_A\otimes V_B^*)\rho^{T_B}(V_A^\dagger\otimes V_B^T)$, which has the same nonzero spectrum as $\rho^{T_B}$.
+Part (c) follows from (a) and (b) since $\iota^{\otimes n}(\tau^{\otimes n}) = \iota(\tau)^{\otimes n}$ for every state $\tau$.
+The final integer dichotomy is immediate: if $\min(d_A,d_B)=2$ then $d_A d_B > 6$ gives $\max(d_A,d_B)\ge 4$, while otherwise $\min(d_A,d_B)\ge 3$.
+\end{proof}
+
+\section{The Minimal \texorpdfstring{$2 \times 4$}{2x4} Construction: Binary Octahedral Slice \texorpdfstring{$\Pi_{2O}$}{Pi2O}}
+\label{sec:2x4}
+
+We construct an explicit two-dimensional affine slice $\Pi_{2O} \subset \Herm_1(\CC^2\otimes\CC^4)$ invariant under the binary octahedral group $2O \subset \mathrm{SU}(2)$ acting as $\mathrm{spin}\text{-}\frac{1}{2} \otimes \mathrm{spin}\text{-}\frac{3}{2}$, and verify every hypothesis of Lemma~\ref{lem:obstruction} by exact polynomial identities.
+
+\subsection{Group decomposition and exact PPT hexagon}
+
+In the computational basis $\{|a,b\rangle : a\in\{0,1\},\, b\in\{0,1,2,3\}\}$ of $\CC^2\otimes\CC^4$, consider the two local unitary generators $g_z := \diag(1,i) \otimes \diag(1, i, -1, -i)$ and $g_x := R_{x,2} \otimes R_{x,4}$ (realizing the $\pi/2$ rotations about the $z$- and $x$-axes in $\mathrm{spin}\text{-}\frac{1}{2}\otimes\mathrm{spin}\text{-}\frac{3}{2}$ up to global phase), where
+\begin{equation}
+\label{eq:2O_gens}
+  R_{x,2} := \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & -i \\ -i & 1 \end{pmatrix},
+  \qquad
+  R_{x,4} := \frac{1}{2\sqrt{2}}\begin{pmatrix}
+    1 & -i\sqrt{3} & -\sqrt{3} & i \\
+    -i\sqrt{3} & -1 & -i & -\sqrt{3} \\
+    -\sqrt{3} & -i & -1 & -i\sqrt{3} \\
+    i & -\sqrt{3} & -i\sqrt{3} & 1
+  \end{pmatrix}.
+\end{equation}
+Under $G_{2O} := \langle g_z, g_x \rangle$, the Hilbert space $\CC^2\otimes\CC^4$ decomposes into three mutually orthogonal irreducible subspaces $E \oplus T_2 \oplus T_1$ of dimensions $2 + 3 + 3 = 8$, spanned by the real orthonormal bases
+\begin{align}
+  E &: \quad \frac{|00\rangle+|13\rangle}{\sqrt{2}},\quad \frac{|02\rangle+|11\rangle}{\sqrt{2}}, \label{eq:2O_E}\\
+  T_2 &: \quad \frac{|00\rangle-|13\rangle}{\sqrt{2}},\quad \frac{\sqrt{3}|01\rangle+|10\rangle}{2},\quad \frac{|03\rangle+\sqrt{3}|12\rangle}{2}, \label{eq:2O_T2}\\
+  T_1 &: \quad \frac{|02\rangle-|11\rangle}{\sqrt{2}},\quad \frac{|01\rangle-\sqrt{3}|10\rangle}{2},\quad \frac{\sqrt{3}|03\rangle-|12\rangle}{2}. \label{eq:2O_T1}
+\end{align}
+Let $P_E, P_{T_2}, P_{T_1}$ be the corresponding orthogonal projectors ($P_E + P_{T_2} + P_{T_1} = I_8$, $\Tr P_E = 2$, $\Tr P_{T_2} = \Tr P_{T_1} = 3$). Direct matrix verification confirms $g_z P_\alpha g_z^\dagger = P_\alpha$ and $g_x P_\alpha g_x^\dagger = P_\alpha$ for $\alpha \in \{E, T_2, T_1\}$. Because $E$, $T_2$, and $T_1$ are pairwise non-isomorphic irreducible representations of $G_{2O}$, Schur's lemma implies that the commutant of $G_{2O}$ is precisely $\Span\{P_E, P_{T_2}, P_{T_1}\}$, so the $G_{2O}$-twirl projects every state onto the slice $\Pi_{2O}$ defined below.
+Define the two-dimensional affine slice $\Pi_{2O} \subset \Herm_1(\CC^2\otimes\CC^4)$ parametrized by $(x,y)\in\RR^2$ (with $z := 1 - x - y$):
+\begin{equation}
+\label{eq:rho24}
+  \rho_{2\times 4}(x,y) := \frac{x}{2} P_E + \frac{y}{3} P_{T_2} + \frac{1-x-y}{3} P_{T_1}.
+\end{equation}
+Here $\rho_{2\times 4}(x,y) \in \calD_{2\times 4}$ if and only if $x \ge 0$, $y \ge 0$, and $x + y \le 1$.
+
+\begin{proposition}[Exact PPT Hexagon in $\Pi_{2O}$]
+\label{prop:24_ppt}
+For every $(x,y) \in \RR^2$, the partial transpose $\rho_{2\times 4}(x,y)^{T_B}$ has exact characteristic polynomial
+\begin{equation}
+\label{eq:pt24_char}
+  \det\bigl(\lambda I_8 - \rho_{2\times 4}(x,y)^{T_B}\bigr)
+  = \left(\lambda - \frac{1-2x}{4}\right)^2
+    \left(\lambda - \frac{3-4y}{12}\right)^3
+    \left(\lambda - \frac{4x+4y-1}{12}\right)^3.
+\end{equation}
+Hence the PPT region $\calP_{2\times 4} \cap \Pi_{2O}$ is the closed rational hexagon
+\begin{equation}
+\label{eq:hex24}
+  \calP_{2\times 4} \cap \Pi_{2O} = \left\{(x,y)\in\RR^2 : 0 \le x \le \frac{1}{2},\quad 0 \le y \le \frac{3}{4},\quad \frac{1}{4} \le x + y \le 1\right\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Direct symbolic expansion of the $8\times 8$ matrix $\rho_{2\times 4}(x,y)^{T_B}$ yields \eqref{eq:pt24_char} identically in $\QQ[x,y,\lambda]$ (certified in \texttt{verify\_zero\_float.py}). Requiring $\rho_{2\times 4}(x,y) \succeq 0$ and all three distinct roots of \eqref{eq:pt24_char} to be non-negative gives \eqref{eq:hex24}.
+\end{proof}
+
+\subsection{Exact one-parameter entanglement witness and irreducible ellipse}
+
+For $t \in [0, 1/3]$, define the $G_{2O}$-invariant Hermitian operator
+\begin{equation}
+\label{eq:W24}
+  W_{2\times 4}(t) := 2t\, P_E + t(t-1)\, P_{T_2} + (1-t)\, P_{T_1}.
+\end{equation}
+For any unit vector $|u\rangle \in \CC^2$, let $r = (r_x, r_y, r_z) \in S^2$ be its Bloch vector ($|u\rangle\langle u| = \frac{1}{2}(I_2 + r_x \sigma_x + r_y \sigma_y + r_z \sigma_z)$, $r_x^2 + r_y^2 + r_z^2 = 1$), let $I_4(u) := r_x^4 + r_y^4 + r_z^4$, and define the $4\times 4$ Hermitian partial contraction
+\begin{equation}
+  B_{2\times 4}(u; t) := \Tr_A\bigl((|u\rangle\langle u| \otimes I_4)\, W_{2\times 4}(t)\bigr).
+\end{equation}
+
+\begin{proposition}[Block-Positivity of $W_{2\times 4}(t)$ and Exact Boundary Ellipse]
+\label{prop:24_witness}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For every unit $|u\rangle \in \CC^2$ with Bloch vector $r = (r_x,r_y,r_z) \in S^2$ and every $t \in \RR$,
+  \begin{equation}
+  \label{eq:char4B}
+    \det\bigl(\lambda I_4 - 4 B_{2\times 4}(u; t)\bigr)
+    = \lambda^4 - e_1(t)\lambda^3 + e_2(t)\lambda^2 - e_3(t)\lambda + e_4(u; t),
+  \end{equation}
+  where
+  \begin{align}
+    e_1(t) &= 2(3t^2 - 2t + 3) = 6\bigl(t - \tfrac{1}{3}\bigr)^2 + \tfrac{16}{3}, \label{eq:e1_24}\\
+    e_2(t) &= 11t^4 - 12t^3 + 18t^2 - 12t + 11 = 5(t^2-1)^2 + 6(t-1)^2(t^2+1) + 16t^2, \label{eq:e2_24}\\
+    e_3(t) &= 2(t-1)^2(t+1)^2(3t^2 - 2t + 3), \label{eq:e3_24}\\
+    e_4(u;t) &= 2t\bigl(3I_4(u)-1\bigr)(3-t)(1-3t)(t-1)^2(t+1)^2. \label{eq:e4_24}
+  \end{align}
+  Consequently, $W_{2\times 4}(t)$ is block-positive ($B_{2\times 4}(u;t) \succeq 0$ for all $u\in\CC^2$) for every $t \in [0, 1/3]$, so every separable state $\sigma = \rho_{2\times 4}(x,y) \in \calS_{2\times 4}\cap\Pi_{2O}$ satisfies
+  \begin{equation}
+  \label{eq:w24_ineq}
+    \Tr\bigl(W_{2\times 4}(t)\,\rho_{2\times 4}(x,y)\bigr) = 2t x + t(t-1) y + (1-t)(1-x-y) \ge 0 \qquad \forall\, t \in [0, 1/3].
+  \end{equation}
+  \item Let $|u_*\rangle \in \CC^2$ be the unit vector with Bloch vector $r_* = (1,1,1)/\sqrt{3}$ (so $I_4(u_*) = 1/3$), and for $t \in [0, 1/3]$ define the nonzero vector $|v(t)\rangle \in \CC^4$ by
+  \begin{equation}
+  \label{eq:v24}
+    |v(t)\rangle := \begin{pmatrix}
+      2(2 + \sqrt{3} - \sqrt{3}\,t) \\
+      (1+i)\bigl[(3+\sqrt{3}) + (\sqrt{3}-1)t\bigr] \\
+      2i\bigl[\sqrt{3} - (2+\sqrt{3})t\bigr] \\
+      (1-i)\bigl[(1-\sqrt{3}) - (3+\sqrt{3})t\bigr]
+    \end{pmatrix}.
+  \end{equation}
+  Then $B_{2\times 4}(u_*; t)|v(t)\rangle = 0$ identically, and the $G_{2O}$-twirl of the pure product state $|u_*\rangle\langle u_*|\otimes |v(t)\rangle\langle v(t)|/\|v(t)\|^2$ is the separable state $\rho_{2\times 4}(x(t), y(t)) \in \calS_{2\times 4}\cap\Pi_{2O}$ with exact rational coordinates
+  \begin{equation}
+  \label{eq:curve24}
+    x(t) = \frac{(1-t)^2}{3t^2-2t+3}, \qquad y(t) = \frac{2}{3t^2-2t+3}, \qquad z(t) = \frac{2t^2}{3t^2-2t+3}.
+  \end{equation}
+  \item The irreducible real polynomial
+  \begin{equation}
+  \label{eq:g24}
+    g_{2\times 4}(x,y) := 9x^2 + 4xy + 4y^2 - 6x - 4y + 1 = (3x-1)^2 - 4y(1-x-y)
+  \end{equation}
+  defines a smooth ellipse (symmetric conic matrix determinant $-16 \neq 0$, quadratic discriminant $-128 < 0$). Its open arc $U_{2\times 4} := \{(x(t), y(t)) : t \in (0, 1/3)\}$ lies strictly inside $\intr(\calP_{2\times 4}\cap\Pi_{2O})$ and separates $\calS_{2\times 4}\cap\Pi_{2O}$ from $\calPt_{2\times 4}\cap\Pi_{2O}$: every point $(x,y)$ near $U_{2\times 4}$ with $g_{2\times 4}(x,y) > 0$ lies in $\calPt_{2\times 4}\cap\Pi_{2O}$ and is detected by $W_{2\times 4}(t_*)$ at $t_* = (1-3x)/(2y) \in (0, 1/3)$.
+  \item The rational point $P_{\mathrm{int}} := (4/9, 1/2)$ lies on $Z_{\mathrm{reg}}(g_{2\times 4})$ with $\nabla g_{2\times 4}(4/9, 1/2) = (4, 16/9) \neq (0,0)$, and belongs to $\intr(\calS_{2\times 4}\cap\Pi_{2O})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), direct polynomial expansion of $\det(\lambda I_4 - 4 B_{2\times 4}(u;t))$ modulo $r_x^2 + r_y^2 + r_z^2 - 1$ gives \eqref{eq:char4B} with zero remainder (certified symbolically in \texttt{verify\_zero\_float.py}).
+By \eqref{eq:e1_24} to \eqref{eq:e3_24}, $e_1(t) > 0$, $e_2(t) > 0$, and $e_3(t) \ge 0$ for all $t \in \RR$.
+Moreover, the algebraic identity
+\begin{multline*}
+  3(r_x^4 + r_y^4 + r_z^4) - (r_x^2 + r_y^2 + r_z^2)^2 \\
+  = (r_x^2 - r_y^2)^2 + (r_y^2 - r_z^2)^2 + (r_z^2 - r_x^2)^2 \ge 0
+\end{multline*}
+yields $3I_4(u) - 1 \ge 0$ on $S^2$. Hence $e_4(u;t) \ge 0$ for every $t \in [0, 1/3]$ (formalized as Theorem~\texttt{e4\_2x4\_nonneg} in \texttt{Separable}\allowbreak\texttt{Dichotomy.lean}).
+Because $4 B_{2\times 4}(u;t)$ is Hermitian, all four roots of \eqref{eq:char4B} are real; evaluating \eqref{eq:char4B} at any $\lambda < 0$ gives a strictly positive sum, so no negative eigenvalue can exist. Thus $W_{2\times 4}(t)$ is block-positive on $[0, 1/3]$, proving \eqref{eq:w24_ineq}.
+
+For (b), direct symbolic substitution confirms $B_{2\times 4}(u_*;t)|v(t)\rangle = 0$ and shows that for $\sigma(t) := |u_*\rangle\langle u_*|\otimes |v(t)\rangle\langle v(t)|/\|v(t)\|^2$, the weights $\Tr(P_\alpha \sigma(t))$ ($\alpha \in \{E, T_2, T_1\}$) equal \eqref{eq:curve24}. Because $G_{2O}$ acts by local unitaries with commutant $\Span\{P_E, P_{T_2}, P_{T_1}\}$, twirling $\sigma(t)$ preserves separability and produces $\rho_{2\times 4}(x(t), y(t)) \in \calS_{2\times 4}\cap\Pi_{2O}$.
+
+For (c), the symmetric $3\times 3$ conic matrix of $g_{2\times 4}$ has determinant $-16 \neq 0$, so $g_{2\times 4}$ is irreducible over $\CC$ (and hence over $\RR$) and smooth everywhere on its real locus.
+Substituting \eqref{eq:curve24} into \eqref{eq:g24} gives $g_{2\times 4}(x(t), y(t)) = 0$ identically.
+Along $t \in (0, 1/3)$, writing $D(t) := 3t^2-2t+3 > 0$, the exact identities
+\begin{equation}
+  1 - 2x(t) = \frac{(1+t)^2}{D(t)} > 0, \qquad
+  3 - 4y(t) = \frac{(1-3t)^2}{D(t)} > 0, \qquad
+  4x(t) + 4y(t) - 1 = \frac{(3-t)^2}{D(t)} > 0,
+\end{equation}
+together with $x(t), y(t), z(t) > 0$, confirm that $U_{2\times 4} \subset \intr(\calP_{2\times 4}\cap\Pi_{2O})$ (joining the boundary tangency points $Q_1=(1/3,2/3)$ at $t=0$ and $Q_2=(1/6,3/4)$ at $t=1/3$).
+Rearranging \eqref{eq:w24_ineq} as a quadratic in $t$ gives $\Tr(W_{2\times 4}(t)\rho_{2\times 4}(x,y)) = y t^2 + (3x-1)t + (1-x-y)$, whose minimum over $t \in \RR$ is attained at $t_* = (1-3x)/(2y)$ with value
+\[
+  \Tr\bigl(W_{2\times 4}(t_*)\,\rho_{2\times 4}(x,y)\bigr) = -\frac{(3x-1)^2 - 4y(1-x-y)}{4y} = -\frac{g_{2\times 4}(x,y)}{4y}.
+\]
+Near any point $q = (x(t_0), y(t_0)) \in U_{2\times 4}$ with $t_0 \in (0, 1/3)$, we have $t_* = (1-3x)/(2y) \in (0, 1/3)$ by continuity (since $(1-3x(t_0))/(2y(t_0)) = t_0$).
+Along the outward normal $q_\tau := q + \tau \nabla g_{2\times 4}(q)$, every sufficiently small $\tau > 0$ satisfies $q_\tau \in \intr(\calP_{2\times 4}\cap\Pi_{2O})$, $g_{2\times 4}(q_\tau) > 0$, and $t_*(q_\tau) \in (0, 1/3)$, hence $\Tr(W_{2\times 4}(t_*(q_\tau))\rho_{2\times 4}(q_\tau)) < 0$ and $q_\tau \in (\calPt_{2\times 4}\cap\Pi_{2O})\setminus Z(g_{2\times 4})$.
+In particular, $U_{2\times 4} \subset \partial(\calS_{2\times 4}\cap\Pi_{2O})$.
+On the separable side, the quadratic part $9u^2+4uv+4v^2$ of $g_{2\times 4}$ is strictly positive definite, so $g_{2\times 4}$ is strictly convex on $\RR^2$.
+For any sufficiently small $\delta > 0$, the chord midpoint $m_\delta := \frac{1}{2}\bigl((x(t_0-\delta), y(t_0-\delta)) + (x(t_0+\delta), y(t_0+\delta))\bigr)$ belongs to $\calS_{2\times 4}\cap\Pi_{2O}$ by convexity, converges to $q$ as $\delta \to 0^+$, and satisfies $g_{2\times 4}(m_\delta) < 0$, hence $m_\delta \in (\calS_{2\times 4}\cap\Pi_{2O})\setminus Z(g_{2\times 4})$.
+Thus $U_{2\times 4}$ satisfies hypothesis~(i) of Lemma~\ref{lem:obstruction}.
+
+For (d), direct evaluation gives $g_{2\times 4}(4/9, 1/2) = 0$ and $\nabla g_{2\times 4}(4/9, 1/2) = (4, 16/9) \neq (0,0)$.
+Computing $\Tr(P_E|a,b\rangle\langle a,b|)$ and $\Tr(P_{T_2}|a,b\rangle\langle a,b|)$ on four computational-basis product states gives the four separable points in $\Pi_{2O}$:
+\begin{equation}
+  |0,0\rangle \mapsto \Bigl(\frac{1}{2}, \frac{1}{2}\Bigr),\quad
+  |0,2\rangle \mapsto \Bigl(\frac{1}{2}, 0\Bigr),\quad
+  |0,1\rangle \mapsto \Bigl(0, \frac{3}{4}\Bigr),\quad
+  |0,3\rangle \mapsto \Bigl(0, \frac{1}{4}\Bigr).
+\end{equation}
+These four vertices form a non-degenerate parallelogram in $\calS_{2\times 4}\cap\Pi_{2O}$, and
+\begin{equation}
+  \Bigl(\frac{4}{9}, \frac{1}{2}\Bigr)
+  = \frac{31}{36}\Bigl(\frac{1}{2},\frac{1}{2}\Bigr)
+  + \frac{1}{36}\Bigl(\frac{1}{2},0\Bigr)
+  + \frac{3}{36}\Bigl(0,\frac{3}{4}\Bigr)
+  + \frac{1}{36}\Bigl(0,\frac{1}{4}\Bigr)
+\end{equation}
+is a strictly positive convex combination of all four vertices, hence $P_{\mathrm{int}} \in \intr(\calS_{2\times 4}\cap\Pi_{2O})$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_2x4_slice.pdf}
+  \caption{The $2O$-invariant two-dimensional slice $\Pi_{2O}$ in $\CC^2\otimes\CC^4$. (a)~The exact rational PPT hexagon $\calP_{2\times 4}\cap\Pi_{2O}$, the separable parallelogram spanned by the four computational-basis product states, the irreducible boundary ellipse $g_{2\times 4}(x,y)=0$ separating the PPT entangled crescent along $t\in(0,1/3)$, and the smooth interior crossing point $P_{\mathrm{int}}=(4/9,1/2)\in\intr(\calS_{2\times 4}\cap\Pi_{2O})$. (b)~Zoom on $\calPt_{2\times 4}\cap\Pi_{2O}$ showing the three PPT entangled states and three boundary-curve product states of the exact rational $n=2$ intersection certificate of Theorem~\ref{thm:conj3}(c).}
+  \label{fig:2x4}
+\end{figure}
+
+\section{The Minimal \texorpdfstring{$3 \times 3$}{3x3} Construction: Local-Clifford Slice \texorpdfstring{$\Pi_{3\times 3}$}{Pi3x3}}
+\label{sec:3x3}
+
+We now construct an explicit two-dimensional Bell-diagonal slice $\Pi_{3\times 3} \subset \Herm_1(\CC^3\otimes\CC^3)$ inside the qutrit magic simplex \cite{Baumgartner2007} and certify its curved separable boundary with an exact five-term rational Hermitian sum-of-squares identity over $\QQ(s)$.
+
+\subsection{Order-36 local-Clifford symmetry and exact PPT region}
+
+Let $\omega := (-1 + i\sqrt{3})/2 = e^{2\pi i/3}$ and define the nine two-qutrit Bell states
+\begin{equation}
+  |\Omega_{k,l}\rangle := \frac{1}{\sqrt{3}}\sum_{j=0}^{2} \omega^{jk}\, |j,\, j+l \bmod 3\rangle \qquad (k,l \in \ZZ_3),
+\end{equation}
+with rank-1 projectors $P_{k,l} := |\Omega_{k,l}\rangle\langle\Omega_{k,l}|$.
+Consider the order-36 local-Clifford group $G_{3\times 3} := \langle X\otimes X^*,\, Z\otimes Z^*,\, F\otimes F^* \rangle / U(1)$, where
+\begin{equation}
+  X := \begin{pmatrix} 0&0&1 \\ 1&0&0 \\ 0&1&0 \end{pmatrix},\qquad
+  Z := \diag(1, \omega, \omega^2),\qquad
+  F := \frac{1}{\sqrt{3}}\begin{pmatrix} 1&1&1 \\ 1&\omega&\omega^2 \\ 1&\omega^2&\omega \end{pmatrix}.
+\end{equation}
+Under conjugation by $G_{3\times 3}$, the nine Bell projectors partition into three orbits:
+\begin{equation}
+  R_0 := P_{0,0},\qquad
+  R_1 := P_{1,0} + P_{0,1} + P_{2,0} + P_{0,2},\qquad
+  R_2 := P_{1,1} + P_{2,1} + P_{2,2} + P_{1,2}.
+\end{equation}
+All three matrices $R_0, R_1, R_2$ have purely real rational entries, satisfy $R_0 + R_1 + R_2 = I_9$ with ranks $(1,4,4)$, and commute with $X\otimes X^*$, $Z\otimes Z^*$, and $F\otimes F^*$.
+Moreover, $X\otimes X^*|\Omega_{k,l}\rangle = \omega^{-k}|\Omega_{k,l}\rangle$ and $Z\otimes Z^*|\Omega_{k,l}\rangle = \omega^{-l}|\Omega_{k,l}\rangle$ have pairwise distinct characters on the nine Bell states, so $\langle X\otimes X^*, Z\otimes Z^* \rangle$ projects onto the Bell-diagonal algebra $\Span\{P_{k,l}\}$, and averaging over $F\otimes F^*$ projects onto $\Span\{R_0, R_1, R_2\}$.
+Hence the $G_{3\times 3}$-twirl projects every state onto the two-dimensional affine slice $\Pi_{3\times 3} \subset \Herm_1(\CC^3\otimes\CC^3)$ defined by
+\begin{equation}
+\label{eq:rho33}
+  \rho_{3\times 3}(x,y) := x R_0 + \frac{y}{4} R_1 + \frac{1-x-y}{4} R_2,
+\end{equation}
+which lies in $\calD_{3\times 3}$ if and only if $x \ge 0$, $y \ge 0$, and $x + y \le 1$. Notice that the maximally mixed state is $\mu := I_9/9 = \rho_{3\times 3}(1/9, 4/9)$.
+
+\begin{proposition}[Exact PPT Region in $\Pi_{3\times 3}$]
+\label{prop:33_ppt}
+For every $(x,y) \in \RR^2$, the partial transpose $\rho_{3\times 3}(x,y)^{T_B}$ has exact characteristic polynomial
+\begin{equation}
+\label{eq:pt33_char}
+  \det\bigl(\lambda I_9 - \rho_{3\times 3}(x,y)^{T_B}\bigr)
+  = \left(\lambda - \frac{1-3x}{6}\right)^3
+    \left(\lambda^2 - \frac{3x+1}{6}\lambda + \frac{3x^2 - 6xy + 6x - 6y^2 + 6y - 1}{72}\right)^3.
+\end{equation}
+Consequently, $\rho_{3\times 3}(x,y) \in \calP_{3\times 3}$ if and only if $x \ge 0$, $y \ge 0$, $x+y \le 1$, $x \le 1/3$, and $3x^2 - 6xy + 6x - 6y^2 + 6y - 1 \ge 0$.
+\end{proposition}
+
+\begin{proof}
+Direct symbolic expansion of the $9\times 9$ matrix $\rho_{3\times 3}(x,y)^{T_B}$ yields \eqref{eq:pt33_char} identically in $\QQ[x,y,\lambda]$ (certified in \texttt{verify\_zero\_float.py}). Since $\frac{3x+1}{6} > 0$ for all $x \ge 0$, both real roots of the quadratic factor are non-negative if and only if its constant term is non-negative.
+\end{proof}
+
+\subsection{Exact five-term rational Hermitian SOS witness and irreducible parabola}
+
+For $s \in [1/4, 27/100]$, define the $G_{3\times 3}$-invariant Hermitian operator
+\begin{equation}
+\label{eq:W33}
+  W_{3\times 3}(s) := (1-s)^2 R_0 - s(1-s) R_1 + s(s+3) R_2,
+\end{equation}
+and for any vector $u = (u_0, u_1, u_2)^T \in \CC^3$, define its $3\times 3$ Hermitian partial contraction
+\begin{equation}
+  B_{3\times 3}(u; s) := \Tr_A\bigl((|u\rangle\langle u| \otimes I_3)\, W_{3\times 3}(s)\bigr).
+\end{equation}
+
+\begin{proposition}[Exact Five-Term Rational SOS Block-Positivity of $W_{3\times 3}(s)$ and Boundary Parabola]
+\label{prop:33_witness}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For every $u = (u_0, u_1, u_2)^T \in \CC^3$ and every $s \in \RR$, the first two elementary symmetric polynomials of the real eigenvalues of $B_{3\times 3}(u; s)$ satisfy the exact identities
+  \begin{align}
+    e_1\bigl(B_{3\times 3}(u; s)\bigr) &= \frac{(3s+1)^2}{3}\|u\|^2, \label{eq:e1_33}\\
+    e_2\bigl(B_{3\times 3}(u; s)\bigr) &= \frac{s(27s^3+36s^2+27s-2)}{9}\|u\|^4 \nonumber\\
+      &\quad + \frac{4s(1-3s)}{3}\sum_{j=0}^{2} |u_j|^4
+      + \frac{8s(1-3s)}{9}\bigl|\langle u | X | u \rangle\bigr|^2. \label{eq:e2_33}
+  \end{align}
+  Moreover, there exist five explicit bidegree-$(2,2)$ polynomials $Q_{00}^+(u;s)$, $Q_{00}^-(u)$, $Q_{10}^{(1)}(u;s)$, $Q_{11}^{(0)}(u;s)$, $Q_{11}^{(1)}(u;s)$ in $(u, \bar{u})$ with coefficients in $\QQ(\sqrt{3}, i)[s]$ (listed verbatim in Appendix~\ref{app:certificates}) such that the exact polynomial identity
+  \begin{align}
+    \|u\|^2 \det\bigl(B_{3\times 3}(u; s)\bigr)
+    &= c_+(s)\,|Q_{00}^+(u;s)|^2 + c_-(s)\,|Q_{00}^-(u)|^2 \nonumber\\
+    &\quad + \frac{1}{2}\sum_{k=0}^{3} \sum_{\tau \in \{u,\bar{u}\}}
+      \Bigl( c_{10}(s)\,\bigl|Q_{10}^{(1)}(F^k \tau; s)\bigr|^2 \nonumber\\
+    &\qquad + c_{11,0}(s)\,\bigl|Q_{11}^{(0)}(F^k \tau; s)\bigr|^2
+      + c_{11,1}(s)\,\bigl|Q_{11}^{(1)}(F^k \tau; s)\bigr|^2 \Bigr)
+  \label{eq:sos33}
+  \end{align}
+  holds identically in $\QQ(s)[u_0,u_1,u_2,\bar{u}_0,\bar{u}_1,\bar{u}_2]$, where $D(s) := 81s^4 - 396s^3 + 270s^2 - 316s + 105$ and
+  \begin{align}
+    c_+(s) &= \frac{s(6s^2 + 3s - 1)}{162(3s+1)}, \qquad
+    c_-(s) = \frac{4s(27s^3 - 105s^2 + 9s + 5)}{81(3s+1)}, \nonumber\\
+    c_{10}(s) &= \frac{s(9s-1)(3s^2+6s-1)}{36(3s+1)}, \nonumber\\
+    c_{11,0}(s) &= \frac{s(1-3s)(103 - 57s + 45s^2 - 27s^3)}{432\,D(s)}, \nonumber\\
+    c_{11,1}(s) &= \frac{s(-81s^4 - 540s^3 - 54s^2 + 516s - 97)}{432\,D(s)}. \label{eq:sos33_coeffs}
+  \end{align}
+  Every numerator and denominator polynomial in \eqref{eq:sos33_coeffs}, together with $27s^3+36s^2+27s-2$ in \eqref{eq:e2_33}, has strictly positive Bernstein coefficients on $[1/4, 27/100]$.
+  Consequently, $B_{3\times 3}(u; s) \succeq 0$ for all $u \in \CC^3$ and all $s \in [1/4, 27/100]$, so every separable state $\rho_{3\times 3}(x,y) \in \calS_{3\times 3}\cap\Pi_{3\times 3}$ satisfies
+  \begin{equation}
+  \label{eq:w33_ineq}
+    \Tr\bigl(W_{3\times 3}(s)\,\rho_{3\times 3}(x,y)\bigr)
+    = (1-s)^2 x - s(1-s) y + s(s+3)(1-x-y) \ge 0
+  \end{equation}
+  for all $s \in [1/4, 27/100]$.
+  \item For every $s \in [-1/2, 1/2]$ (where $1 - 3s^2 > 0$), define the unit vector $|u(s)\rangle \in \CC^3$ by
+  \begin{equation}
+  \label{eq:u33}
+    |u(s)\rangle := \left(\sqrt{\frac{1+s}{2}},\; \frac{s + i\sqrt{(1-3s^2)/2}}{\sqrt{2(1+s)}},\; \frac{s + i\sqrt{(1-3s^2)/2}}{\sqrt{2(1+s)}}\right)^T.
+  \end{equation}
+  Then the $G_{3\times 3}$-twirl of the pure product state $|u(s)\rangle\langle u(s)| \otimes |u(s)\rangle\langle u(s)|$ is the separable state $\rho_{3\times 3}(x(s), y(s)) \in \calS_{3\times 3}\cap\Pi_{3\times 3}$ with
+  \begin{equation}
+  \label{eq:curve33}
+    x(s) = s^2, \qquad y(s) = \frac{3}{4} + \frac{s}{2} - \frac{5}{4}s^2, \qquad z(s) = \frac{1}{4} - \frac{s}{2} + \frac{1}{4}s^2 = \frac{(1-s)^2}{4},
+  \end{equation}
+  and satisfies $\Tr\bigl(W_{3\times 3}(s)\,\rho_{3\times 3}(x(s),y(s))\bigr) = 0$.
+  \item The irreducible real parabola
+  \begin{equation}
+  \label{eq:g33}
+    g_{3\times 3}(x,y) := (5x + 4y - 3)^2 - 4x
+  \end{equation}
+  is smooth everywhere (symmetric conic matrix determinant $-64 \neq 0$). Its open arc $U_{3\times 3} := \{(x(s), y(s)) : s \in (1/4, 27/100)\}$ lies strictly inside $\intr(\calP_{3\times 3}\cap\Pi_{3\times 3})$ and separates $\calS_{3\times 3}\cap\Pi_{3\times 3}$ from $\calPt_{3\times 3}\cap\Pi_{3\times 3}$.
+  \item The maximally mixed state $\mu = I_9/9 = (1/9, 4/9)$ lies on $Z_{\mathrm{reg}}(g_{3\times 3})$ with $\nabla g_{3\times 3}(1/9, 4/9) = (-32/3, -16/3) \neq (0,0)$, and belongs to $\intr(\calS_{3\times 3}\cap\Pi_{3\times 3})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), identities \eqref{eq:e1_33}, \eqref{eq:e2_33}, and all 75 monomial coefficients of \eqref{eq:sos33} in the $\ZZ_3$-charge-zero bidegree-$(4,4)$ space hold identically over $\QQ(s)$ (certified with zero remainder in \texttt{verify\_}\allowbreak\texttt{zero\_float.py}).
+Writing $s = (25u + 27v)/(100(u+v))$ with $u, v \ge 0$ and $u+v > 0$, every cleared-denominator homogeneous expansion of all nine polynomial factors in \eqref{eq:e2_33} and \eqref{eq:sos33_coeffs} has strictly positive integer coefficients (listed in Appendix~\ref{app:certificates} and formally proved as \texttt{bernstein\_3x3\_}\allowbreak\texttt{all\_nine\_positive} in \texttt{Separable}\allowbreak\texttt{Dichotomy.lean}).
+Hence on $s \in [1/4, 27/100]$ all five weights $c_+(s)$, $c_-(s)$, $c_{10}(s)$, $c_{11,0}(s)$, and $c_{11,1}(s)$ are strictly positive, so \eqref{eq:sos33} implies $\det(B_{3\times 3}(u; s)) \ge 0$ for every nonzero $u \in \CC^3$.
+Simultaneously, \eqref{eq:e1_33} and \eqref{eq:e2_33} give $e_1(B_{3\times 3}(u;s)) > 0$ and $e_2(B_{3\times 3}(u;s)) > 0$ for all $u \neq 0$.
+Since $B_{3\times 3}(u;s)$ is Hermitian, its three real eigenvalues satisfy $\lambda^3 - e_1\lambda^2 + e_2\lambda - \det B = 0$; evaluating at any $\lambda < 0$ yields a strictly negative value, so no negative eigenvalue can exist. Thus $B_{3\times 3}(u;s) \succeq 0$ for all $u \in \CC^3$ and all $s \in [1/4, 27/100]$.
+
+For (b), setting $\tau(s) := |u(s)\rangle\langle u(s)|^{\otimes 2}$, direct algebraic reduction modulo $q^2 = (1-3s^2)/2$ verifies $\|u(s)\|^2 = 1$, $\Tr(R_0 \tau(s)) = s^2$, $\Tr(R_1 \tau(s)) = \frac{3}{4} + \frac{s}{2} - \frac{5}{4}s^2$, and $\Tr(W_{3\times 3}(s)\tau(s)) = 0$.
+Because $G_{3\times 3}$ acts by local unitaries with commutant $\Span\{R_0, R_1, R_2\}$, twirling $\tau(s)$ yields $\rho_{3\times 3}(x(s), y(s)) \in \calS_{3\times 3}\cap\Pi_{3\times 3}$.
+
+For (c), the symmetric conic matrix of $g_{3\times 3}(x,y) = 25x^2 + 40xy + 16y^2 - 34x - 24y + 9$ has determinant $-64 \neq 0$, so $g_{3\times 3}$ is irreducible over $\CC$ (hence over $\RR$) and smooth everywhere.
+Direct substitution confirms $g_{3\times 3}(x(s), y(s)) = 0$ identically.
+Along $s \in [1/4, 27/100]$, Proposition~\ref{prop:33_ppt} gives the exact PPT margins
+\begin{align}
+  \frac{1 - 3x(s)}{6} &= \frac{1 - 3s^2}{6} > 0, \nonumber\\
+  \frac{3x(s)^2 - 6x(s)y(s) + 6x(s) - 6y(s)^2 + 6y(s) - 1}{72} &= \frac{(3s^2 + 6s - 1)^2}{576} > 0,
+\end{align}
+together with $x(s), y(s), z(s) > 0$, showing $U_{3\times 3} \subset \intr(\calP_{3\times 3}\cap\Pi_{3\times 3})$.
+Expanding \eqref{eq:w33_ineq} in powers of $s$ gives the exact monic quadratic
+\begin{equation}
+\label{eq:w33_quad}
+  \Tr\bigl(W_{3\times 3}(s)\,\rho_{3\times 3}(x,y)\bigr)
+  = s^2 + (3 - 5x - 4y) s + x
+  = \left(s - \frac{5x + 4y - 3}{2}\right)^2 - \frac{g_{3\times 3}(x,y)}{4}.
+\end{equation}
+At any point $q = (x(s_0), y(s_0)) \in U_{3\times 3}$ with $s_0 \in (1/4, 27/100)$, the vertex $s_* := (5x + 4y - 3)/2$ equals $s_0 \in (1/4, 27/100)$.
+Along the outward normal $q_\tau := q + \tau \nabla g_{3\times 3}(q)$, every sufficiently small $\tau > 0$ satisfies $q_\tau \in \intr(\calP_{3\times 3}\cap\Pi_{3\times 3})$, $g_{3\times 3}(q_\tau) > 0$, and $s_*(q_\tau) \in (1/4, 27/100)$, so $\Tr(W_{3\times 3}(s_*(q_\tau))\rho_{3\times 3}(q_\tau)) = -g_{3\times 3}(q_\tau)/4 < 0$ and $q_\tau \in (\calPt_{3\times 3}\cap\Pi_{3\times 3})\setminus Z(g_{3\times 3})$.
+In particular, $U_{3\times 3} \subset \partial(\calS_{3\times 3}\cap\Pi_{3\times 3})$.
+On the separable side, since $5x(s)+4y(s)-3 = 2s$ and $x(s) = s^2$, for any sufficiently small $\delta > 0$ the chord midpoint $m_\delta := \frac{1}{2}\bigl((x(s_0-\delta), y(s_0-\delta)) + (x(s_0+\delta), y(s_0+\delta))\bigr)$ belongs to $\calS_{3\times 3}\cap\Pi_{3\times 3}$ by convexity, converges to $q$ as $\delta \to 0^+$, and satisfies
+\[
+  g_{3\times 3}(m_\delta) = (2s_0)^2 - 2\bigl((s_0-\delta)^2 + (s_0+\delta)^2\bigr) = -4\delta^2 < 0,
+\]
+so $m_\delta \in (\calS_{3\times 3}\cap\Pi_{3\times 3})\setminus Z(g_{3\times 3})$.
+Thus $U_{3\times 3}$ satisfies hypothesis~(i) of Lemma~\ref{lem:obstruction}.
+
+For (d), direct evaluation gives $g_{3\times 3}(1/9, 4/9) = 0$ and $\nabla g_{3\times 3}(1/9, 4/9) = (-32/3, -16/3) \neq (0,0)$.
+Computing $\Tr(R_0 \sigma)$ and $\Tr(R_1 \sigma)$ on four explicit pure product states (namely $|0,0\rangle$, $|0,1\rangle$, $|u(0)\rangle^{\otimes 2}$, and $|u(-1/2)\rangle^{\otimes 2}$) gives four separable points in $\Pi_{3\times 3}$:
+\begin{equation}
+  Q_1 = \Bigl(\frac{1}{3},\frac{2}{3}\Bigr),\qquad
+  Q_2 = \Bigl(0,\frac{1}{3}\Bigr),\qquad
+  Q_3 = \Bigl(0,\frac{3}{4}\Bigr),\qquad
+  Q_4 = \Bigl(\frac{1}{4},\frac{3}{16}\Bigr).
+\end{equation}
+Here $Q_3$ and $Q_4$ lie strictly on opposite sides of the line through $Q_1$ and $Q_2$, so $\conv(Q_1,Q_2,Q_3,Q_4)$ is a non-degenerate convex quadrilateral in $\calS_{3\times 3}\cap\Pi_{3\times 3}$, and
+\begin{equation}
+  \Bigl(\frac{1}{9},\frac{4}{9}\Bigr)
+  = \frac{11}{78} Q_1 + \frac{28}{78} Q_2 + \frac{19}{78} Q_3 + \frac{20}{78} Q_4
+\end{equation}
+is a strictly positive convex combination of all four vertices, proving $\mu \in \intr(\calS_{3\times 3}\cap\Pi_{3\times 3})$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_3x3_slice.pdf}
+  \caption{The $G_{3\times 3}$-invariant two-dimensional slice $\Pi_{3\times 3}$ in $\CC^3\otimes\CC^3$. (a)~The exact PPT region $\calP_{3\times 3}\cap\Pi_{3\times 3}$, the separable quadrilateral $\conv(Q_1,Q_2,Q_3,Q_4)$, the irreducible parabola $g_{3\times 3}(x,y)=0$ passing directly through the maximally mixed state $\mu = I_9/9 = (1/9, 4/9) \in \intr(\calS_{3\times 3}\cap\Pi_{3\times 3})$, and the exact five-term SOS arc $s\in[1/4,27/100]$. (b)~Zoom on the certified arc $s\in[1/4,27/100]$ showing the strict PPT entangled strip between $g_{3\times 3}=0$ and $\partial\calP_{3\times 3}$.}
+  \label{fig:3x3}
+\end{figure}
+
+\section{Proofs of Theorems~\texorpdfstring{\ref{thm:dichotomy}, \ref{thm:conj12}, \ref{thm:conj3}, and~\ref{thm:twirl}}{1, 2, 3, and 4}}
+\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}]
+If $d_A d_B \le 6$ (so $(d_A,d_B)\in\{(2,2),(2,3),(3,2)\}$), the Peres and Horodecki theorem \cite{Peres1996,Horodecki1996} gives $\calS_{d_A,d_B} = \calP_{d_A,d_B}$. By Sylvester's criterion for positive semidefiniteness, a Hermitian matrix $M \in \Herm(\CC^D)$ satisfies $M \succeq 0$ if and only if all $2^D - 1$ principal minors of $M$ are non-negative. Applying this to $\rho$ and $\rho^{T_B}$ yields a finite family of $2(2^{d_A d_B}-1)$ real polynomials on $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ cutting out $\calS_{d_A,d_B}$. Thus $\calS_{d_A,d_B}$ is basic closed semialgebraic.
+
+Conversely, suppose $d_A d_B > 6$ and suppose toward a contradiction that there exist finitely many real polynomials $f_1,\dots,f_K$ on $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ satisfying \eqref{eq:basic_rel}.
+By Lemma~\ref{lem:embed} (after swapping parties $A \leftrightarrow B$ if $d_A \ge 4$ and $d_B = 2$), there is a real-linear affine embedding $\iota$ from either $\Herm_1(\CC^2\otimes\CC^4)$ or $\Herm_1(\CC^3\otimes\CC^3)$ into $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ preserving both $\calS$ and $\calP$.
+Composing $f_1,\dots,f_K$ with $\iota$ and with the affine parametrization $(x,y) \mapsto \rho(x,y)$ of $\Pi_{2O}$ (in the $(2,4)$ case) or $\Pi_{3\times 3}$ (in the $(3,3)$ case) produces finitely many bivariate polynomials $\tilde{f}_1,\dots,\tilde{f}_K \in \RR[x,y]$ such that $\tilde{f}_j \ge 0$ on $C := \calS \cap \Pi$ for all $j$ and $\min_{1\le j\le K} \tilde{f}_j < 0$ on $P \setminus C = \calPt \cap \Pi$, where $P := \calP \cap \Pi$.
+By Proposition~\ref{prop:24_witness} (for $2\times 4$) or Proposition~\ref{prop:33_witness} (for $3\times 3$), the closed set $C \subset P$ and the irreducible conic $g$ satisfy hypotheses~(i) and~(ii) of Lemma~\ref{lem:obstruction}.
+Lemma~\ref{lem:obstruction}(a) yields an immediate contradiction.
+Since $\calS_{d_A,d_B} \subset \calP_{d_A,d_B}$, any basic closed semialgebraic representation of $\calS_{d_A,d_B}$ in $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ would in particular satisfy \eqref{eq:basic_rel}, so $\calS_{d_A,d_B}$ is not basic closed semialgebraic.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj12}]
+For each $j \in \{1,\dots,K\}$ and each Hermitian operator $W_j$ on $(\CC^{d_A}\otimes\CC^{d_B})^{\otimes n_j}$, the map $f_j(\rho) := \Tr(W_j \rho^{\otimes n_j})$ is a real polynomial of degree at most $n_j$ on $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$.
+Conditions \eqref{eq:ew_sep} and \eqref{eq:ew_ppte} assert precisely that $f_j \ge 0$ on $\calS_{AB}$ for all $j$ while $\min_{1\le j\le K} f_j < 0$ on $\calPt_{AB} = \calP_{AB} \setminus \calS_{AB}$, i.e., \eqref{eq:basic_rel}.
+This contradicts Theorem~\ref{thm:dichotomy}.
+Hence Conjecture~II holds unconditionally for all $d_A d_B > 6$ and all finite copy tuples $(n_1,\dots,n_K)$.
+
+For Conjecture~I, recall from \cite{Buscemi2012,Branciard2013,MallickGhosh2017} that any $n$-copy MDI-EW is specified by a finite set of trusted input states $\{\tau_s, \omega_t\}$ and real weights $\beta_{s,t}$ defining a linear functional $I(\rho^{\otimes n}) = \sum_{s,t}\beta_{s,t} P(b{=}1|\tau_s,\omega_t;\rho^{\otimes n}) = \Tr(W_{\mathrm{MDI}}\rho^{\otimes n})$ for a Hermitian operator $W_{\mathrm{MDI}}$ on $(\calH_A\otimes\calH_B)^{\otimes n}$ satisfying $I(\sigma^{\otimes n}) \ge 0$ for all $\sigma \in \calS_{AB}$.
+Thus any finite family of MDI-EWs (even allowing arbitrary finite copy counts $n_1,\dots,n_K \ge 1$) induces a finite family of Hermitian multi-copy witnesses satisfying \eqref{eq:ew_sep} and \eqref{eq:ew_ppte}, which is impossible by the first part of the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj3}]
+\emph{Part~(a).}
+By Lemma~\ref{lem:embed}(c) (and party swap if $d_A\ge 4, d_B=2$), it suffices to prove $\calS'^{(n)}_{AB}\cap\calPt'^{(n)}_{AB} \neq \emptyset$ for the two minimal dimensions $(2,4)$ and $(3,3)$.
+Let $\Pi$ be $\Pi_{2O}$ (for $2\times 4$) or $\Pi_{3\times 3}$ (for $3\times 3$), with coordinate map $(x,y) \mapsto \rho(x,y) = \rho_0 + x A + y B$, $C := \{(x,y)\in\RR^2 : \rho(x,y)\in\calS_{AB}\}$, and $P\setminus C := \{(x,y)\in\RR^2 : \rho(x,y)\in\calPt_{AB}\}$.
+Fix $n \in \NN$, let $N_n := \binom{n+2}{2} - 1$, and consider the Veronese map $v_n : \RR^2 \to \RR^{N_n}$ listing all nonconstant monomials $x^i y^j$ with $1 \le i + j \le n$.
+Set
+\[
+  \mathcal{A}_n := \conv\bigl(v_n(C)\bigr) \subset \RR^{N_n},
+  \qquad
+  \mathcal{B}_n := \conv\bigl(v_n(P\setminus C)\bigr) \subset \RR^{N_n}.
+\]
+Both $\mathcal{A}_n$ and $\mathcal{B}_n$ are nonempty convex subsets of $\RR^{N_n}$.
+Suppose toward a contradiction that $\mathcal{A}_n \cap \mathcal{B}_n = \emptyset$.
+By the finite-dimensional separating hyperplane theorem for disjoint nonempty convex sets in $\RR^{N_n}$ (which requires no closedness hypothesis), there exist a nonzero vector $c \in \RR^{N_n} \setminus \{0\}$ and a scalar $c_0 \in \RR$ such that $c_0 + c\cdot w \ge 0$ for all $w \in \mathcal{A}_n$ and $c_0 + c\cdot w \le 0$ for all $w \in \mathcal{B}_n$.
+Then $f(x,y) := c_0 + c\cdot v_n(x,y) \in \RR[x,y]$ is a nonconstant (hence nonzero) polynomial of degree at most $n$ satisfying $f(p) \ge 0$ for all $p \in C$ and $f(p) \le 0$ for all $p \in P \setminus C$.
+By Proposition~\ref{prop:24_witness} or Proposition~\ref{prop:33_witness}, this contradicts Lemma~\ref{lem:obstruction}(b).
+Therefore $\mathcal{A}_n \cap \mathcal{B}_n \neq \emptyset$: there exist finite convex combinations $\sum_{\alpha=1}^k p_\alpha v_n(x_\alpha, y_\alpha) = \sum_{r=1}^\ell q_r v_n(u_r, w_r)$ with $(x_\alpha, y_\alpha) \in P \setminus C$ and $(u_r, w_r) \in C$.
+Because $\rho(x,y)^{\otimes n} = (\rho_0 + x A + y B)^{\otimes n}$ expands as a fixed affine-linear combination of the coordinates of $v_n(x,y)$ with matrix coefficients, matching all moments of degree at most $n$ yields
+\[
+  \sum_{\alpha=1}^k p_\alpha \rho(x_\alpha, y_\alpha)^{\otimes n}
+  = \sum_{r=1}^\ell q_r \rho(u_r, w_r)^{\otimes n}
+  \in \calS'^{(n)}_{AB} \cap \calPt'^{(n)}_{AB}.
+\]
+
+\emph{Part~(b).}
+Suppose toward a contradiction that $n \ge 2$ and there exist $\rho_1, \rho_2 \in \calPt_{AB}$, $p \in [0,1]$, $\sigma_1,\dots,\sigma_m \in \calS_{AB}$, and $p_1,\dots,p_m > 0$ with $\sum_{r=1}^m p_r = 1$ such that
+\begin{equation}
+\label{eq:two_state_hyp}
+  p\,\rho_1^{\otimes n} + (1-p)\,\rho_2^{\otimes n} = \sum_{r=1}^m p_r\,\sigma_r^{\otimes n}.
+\end{equation}
+Taking the partial trace over the last $n - 2$ copies yields the $n = 2$ identity $p\,\rho_1^{\otimes 2} + (1-p)\,\rho_2^{\otimes 2} = \sum_{r=1}^m p_r\,\sigma_r^{\otimes 2}$.
+Taking a further partial trace over the second copy gives $p\rho_1 + (1-p)\rho_2 = \sum_{r=1}^m p_r \sigma_r \in \calS_{AB}$ by convexity of $\calS_{AB}$.
+Since $\rho_1, \rho_2 \notin \calS_{AB}$, we must have $p \in (0,1)$ and $\rho_1 \neq \rho_2$.
+
+Consider the one-dimensional affine line $\ell := \{(1-t)\rho_1 + t\rho_2 : t \in \RR\} \subset \Herm_1(\CC^{d_A}\otimes\CC^{d_B})$.
+For every Hermitian operator $H \in \Herm(\CC^{d_A}\otimes\CC^{d_B})$ satisfying $\Tr(H \rho_1) = \Tr(H \rho_2) = 0$, applying $\Tr((H\otimes H)\,\cdot\,)$ to the $n=2$ identity gives
+\[
+  0 = p\bigl(\Tr(H\rho_1)\bigr)^2 + (1-p)\bigl(\Tr(H\rho_2)\bigr)^2
+    = \sum_{r=1}^m p_r \bigl(\Tr(H\sigma_r)\bigr)^2.
+\]
+Since every $p_r > 0$, we deduce $\Tr(H\sigma_r) = 0$ for every $r \in \{1,\dots,m\}$ and every $H$ orthogonal to $\Span\{\rho_1, \rho_2\}$.
+Hence every $\sigma_r$ lies in $\Span\{\rho_1,\rho_2\} \cap \Herm_1 = \ell$, so there exist $t_1,\dots,t_m \in \RR$ such that $\sigma_r = (1-t_r)\rho_1 + t_r\rho_2$ for each $r$.
+Define $I := \{t \in \RR : (1-t)\rho_1 + t\rho_2 \in \calS_{AB}\}$.
+Because $\calS_{AB}$ is convex and $\rho_1, \rho_2 \notin \calS_{AB}$, the set $I$ is a convex subset of $\RR \setminus \{0,1\}$, so $I$ is contained in one of the three open intervals $(-\infty, 0)$, $(0, 1)$, or $(1, +\infty)$.
+
+Now choose a Hermitian operator $L$ with $\Tr(L \rho_1) = 0$ and $\Tr(L \rho_2) = 1$ (which exists since $\rho_1 \neq \rho_2$ and $\Tr(\rho_1)=\Tr(\rho_2)=1$).
+Then $\Tr(L \sigma_r) = t_r$. Applying $\Tr(L\,\cdot\,)$ to the one-copy identity and $\Tr((L\otimes L)\,\cdot\,)$ to the two-copy identity yields
+\begin{equation}
+  \sum_{r=1}^m p_r t_r = 1 - p \in (0, 1),
+  \qquad
+  \sum_{r=1}^m p_r t_r^2 = 1 - p.
+\end{equation}
+Because the convex average $\sum_{r=1}^m p_r t_r$ lies in $(0,1)$, the convex set $I \ni t_1,\dots,t_m$ cannot lie in $(-\infty, 0)$ or $(1, +\infty)$; therefore $I \subseteq (0,1)$, so $0 < t_r < 1$ for every $r \in \{1,\dots,m\}$.
+Consequently $t_r^2 < t_r$ for every $r$, whence
+\[
+  1 - p = \sum_{r=1}^m p_r t_r^2 < \sum_{r=1}^m p_r t_r = 1 - p,
+\]
+a contradiction (formalized in \texttt{two\_state\_impossibility\_core} of \texttt{SeparableDichotomy.lean}).
+
+\emph{Part~(c).}
+In the $2\times 4$ slice $\Pi_{2O}$, the explicit exact rational certificate listed in Appendix~\ref{app:certificates} (Table~\ref{tab:n2cert}) exhibits three points $(x_\alpha, y_\alpha) \in \calPt_{2\times 4}\cap\Pi_{2O}$ (each strictly inside the PPT hexagon \eqref{eq:hex24} and strictly witnessed by $W_{2\times 4}(t_\alpha)$ with $t_\alpha \in \{1/30, 1/6, 3/10\}$), four explicit product-state projections $(u_r, w_r) \in \calS_{2\times 4}\cap\Pi_{2O}$, and strictly positive rational weights $p_1, p_2, p_3$ and $q_1, q_2, q_3, q_4$ summing to $1$ whose five degree-$\le 2$ moments $(x, y, x^2, xy, y^2)$ match identically in $\QQ$ (certified in \texttt{verify\_zero\_float.py} and \texttt{SeparableDichotomy.lean}).
+Embedding into any $(d_A, d_B)$ with $d_A\ge 2, d_B\ge 4$ (or $d_A\ge 4, d_B\ge 2$ via party swap) via Lemma~\ref{lem:embed}(c) yields $k_{\min}(2) \le 3$, which combined with part~(b) gives $k_{\min}(2) = 3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:twirl}]
+Regard $\Phi_2(\rho)$ across the bipartition $A_1 A_2 \mid B_1 B_2$, where $\calH_{A_1 A_2} = \CC^{d_A}\otimes\CC^{d_A}$ and $\calH_{B_1 B_2} = \CC^{d_B}\otimes\CC^{d_B}$.
+By construction, $\Phi_2(\rho)$ commutes with $U^{\otimes 2} \otimes V^{\otimes 2}$ for all $(U, V) \in \mathrm{U}(d_A)\times\mathrm{U}(d_B)$.
+By Schur and Weyl duality on two tensor factors, the commutant of $\{U^{\otimes 2} : U \in \mathrm{U}(d)\}$ on $\CC^d\otimes\CC^d$ is the two-dimensional abelian algebra $\Span\{\Pi^+, \Pi^-\}$, where $\Pi^\pm := \frac{1}{2}(I \pm \mathbb{F})$ are the orthogonal projectors onto the symmetric and antisymmetric subspaces ($\mathbb{F}$ denoting the swap operator).
+Taking the tensor product across $A_1 A_2 \mid B_1 B_2$, the commutant of $\{U^{\otimes 2}\otimes V^{\otimes 2}\}$ is the four-dimensional abelian algebra $\Span\{\Pi_A^\epsilon \otimes \Pi_B^\eta : \epsilon,\eta \in \{+,-\}\}$.
+Since the four projectors $\Pi_A^\epsilon \otimes \Pi_B^\eta$ are mutually orthogonal and sum to the identity, and since $\Phi_2$ is trace-preserving and preserves the four invariant projections, we have
+\begin{equation}
+\label{eq:twirl_explicit}
+  \Phi_2(\rho) = \sum_{\epsilon,\eta \in \{+,-\}} \lambda_{\epsilon,\eta}(\rho)\,
+  \frac{\Pi_A^\epsilon}{\Tr(\Pi_A^\epsilon)} \otimes \frac{\Pi_B^\eta}{\Tr(\Pi_B^\eta)},
+  \qquad
+  \lambda_{\epsilon,\eta}(\rho) := \Tr\bigl((\Pi_A^\epsilon \otimes \Pi_B^\eta)\,\rho^{\otimes 2}\bigr).
+\end{equation}
+Because $\rho^{\otimes 2} \succeq 0$ and $\Pi_A^\epsilon \otimes \Pi_B^\eta \succeq 0$, every weight satisfies $\lambda_{\epsilon,\eta}(\rho) \ge 0$, and $\sum_{\epsilon,\eta}\lambda_{\epsilon,\eta}(\rho) = \Tr(\rho^{\otimes 2}) = 1$.
+Moreover, each normalized projector $\Pi_A^\epsilon / \Tr(\Pi_A^\epsilon)$ is a valid density matrix on $\calH_{A_1 A_2}$ and each $\Pi_B^\eta / \Tr(\Pi_B^\eta)$ is a valid density matrix on $\calH_{B_1 B_2}$.
+Therefore \eqref{eq:twirl_explicit} explicitly exhibits $\Phi_2(\rho)$ as a convex combination of four product states across $A_1 A_2 \mid B_1 B_2$, so $\Phi_2(\rho) \in \calS_{A_2 B_2}$.
+
+Finally, let $\mathcal{K}(\rho) := \{((U\otimes V)\rho(U^\dagger\otimes V^\dagger))^{\otimes 2} : (U,V)\in\mathrm{U}(d_A)\times\mathrm{U}(d_B)\}$.
+Every element of $\mathcal{K}(\rho)$ lies in the real affine hyperplane $\mathcal{V}_1 := \operatorname{Sym}^2\bigl(\Herm(\CC^{d_A}\otimes\CC^{d_B})\bigr) \cap \Herm_1\bigl((\CC^{d_A}\otimes\CC^{d_B})^{\otimes 2}\bigr)$, whose real affine dimension is $M := \binom{D+1}{2} - 1$ with $D := (d_A d_B)^2$.
+Because $\mathcal{K}(\rho)$ is the continuous image of the compact group $\mathrm{U}(d_A)\times\mathrm{U}(d_B)$, it is compact in $\mathcal{V}_1$, so its convex hull $\conv(\mathcal{K}(\rho))$ is compact as well.
+Since $\Phi_2(\rho)$ is the Haar-measure barycenter of $\mathcal{K}(\rho)$, any real linear functional $\ell$ on $\mathcal{V}_1$ satisfies $\ell(\Phi_2(\rho)) = \int \ell(X)\,d\mu(X) \le \max_{X\in\mathcal{K}(\rho)} \ell(X)$, so by strict hyperplane separation $\Phi_2(\rho) \in \conv(\mathcal{K}(\rho))$.
+Applying Carath\'eodory's theorem in the $M$-dimensional affine space $\mathcal{V}_1$ yields $\Phi_2(\rho) = \sum_{j=1}^m \mu_j \tilde{\rho}_j^{\otimes 2}$ with $\tilde{\rho}_j = (U_j\otimes V_j)\rho(U_j^\dagger\otimes V_j^\dagger)$, $\mu_j > 0$, $\sum_{j=1}^m \mu_j = 1$, and $m \le M + 1 = \binom{(d_A d_B)^2 + 1}{2}$.
+In particular, for the maximally entangled NPT state $|\Phi_d^+\rangle = d^{-1/2}\sum_{j=0}^{d-1}|j,j\rangle$, direct computation gives $\lambda_{+,+} = (d+1)/(2d)$, $\lambda_{-,-} = (d-1)/(2d)$, and $\lambda_{+,-} = \lambda_{-,+} = 0$ (verified in \texttt{verify\_zero\_float.py} and \texttt{SeparableDichotomy.lean}).
+\end{proof}
+
+\section{Independent Multi-Layer Verification Architecture}
+\label{sec:verification}
+
+To ensure complete transparency and auditability, every computational and algebraic component of our proof is verified across four independent layers in the public MIT repository accompanying this work (\texttt{verify/verify\_zero\_float.py}, \texttt{verify/hp\_check.py}, \texttt{tests/test\_all.py}, and \texttt{lean/SeparableDichotomy.lean}).
+Table~\ref{tab:coverage} specifies the exact verification scope of each layer, explicitly separating symbolic computer-algebra checks, 50-digit numerical cross-checks, adversarial tests, Lean~4 kernel-checked theorems, and analytical arguments in the text.
+Table~\ref{tab:lean} documents all 15 theorems formalized in \texttt{lean/SeparableDichotomy.lean} (compiled with Lean~4.36.0 \texttt{Init}-only, \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}) together with their exact \texttt{\#print axioms} audit output, confirming that every theorem depends solely on standard axioms inside $\{\texttt{propext}, \texttt{Quot.sound}\}$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact verification coverage across proof layers. Each row states honestly which components are proved analytically in the text, certified symbolically with zero floating-point operations (\texttt{verify\_zero\_float.py}, AST counts $(0,0,0)$), cross-checked at 50-digit precision (\texttt{hp\_check.py}), stressed by adversarial negative controls (\texttt{pytest -W error}), and formalized in pure \texttt{Init}-only Lean~4.36.0 (\texttt{SeparableDichotomy.lean}).}
+\label{tab:coverage}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.8cm}@{}}
+\toprule
+\textbf{Mathematical Component} & \textbf{Text Proof} & \textbf{\texttt{verify\_zero\_float.py}} & \textbf{\texttt{hp\_check.py} / \texttt{pytest}} & \textbf{Lean~4.36.0} \\
+\midrule
+Lemma~\ref{lem:obstruction} (Resultant obstruction) & Complete analytic & N/A & N/A & N/A \\
+Lemma~\ref{lem:embed} (Isometric reduction) & Complete analytic & N/A & N/A & N/A \\
+$2\times 4$ $2O$-invariance \& PT hexagon (Prop.~\ref{prop:24_ppt}) & Explicit matrices & Exact $8\times 8$ symbolic & 50-digit + pytest & Strict arc PT margins \\
+$2\times 4$ witness $W_{2\times 4}(t)$ charpoly \& ellipse (Prop.~\ref{prop:24_witness}) & Descartes + SOS & Exact mod $S^2$ + $|v(t)\rangle$ & 50-digit + $t=2/5$ neg.\ control & $e_1,e_2,e_3,e_4$, ellipse, $P_{\mathrm{int}}$, $\det Q_{2\times 4}$ \\
+$3\times 3$ $G_{3\times 3}$-invariance \& PT charpoly (Prop.~\ref{prop:33_ppt}) & Explicit orbits & Exact $9\times 9$ symbolic & 50-digit + pytest & Parabola \& $\det Q_{3\times 3}$ \\
+$3\times 3$ 5-term SOS identity \& Bernstein positivity (Prop.~\ref{prop:33_witness}) & Cubic sign + SOS & All 75 monoms in $\QQ(s)$ + Bernstein & 50-digit + $s=2/5$ neg.\ control & All 9 Bernstein polys on $[1/4,27/100]$, $\mu$ hull \\
+Thm.~\ref{thm:conj3}(b) Two-state impossibility ($n\ge 2$) & Complete analytic & N/A & Pytest control & Finite-list moment core \\
+Thm.~\ref{thm:conj3}(c) $n=2$ rational cert.\ ($3+4$ states) & Table~\ref{tab:n2cert} & Exact \texttt{Fraction} 5 moments & 50-digit + perturb control & All 6 moments + PPT + witness \\
+Thm.~\ref{thm:twirl} Schur and Weyl $n=2$ twirl & Complete analytic & Exact $d$-general \& $d=2$ & Pytest & Weight positivity ($d\ge 2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Complete theorem inventory of \texttt{lean/SeparableDichotomy.lean} (Lean~4.36.0, pure \texttt{Init}-only, \texttt{-DwarningAsError=true}, audited by \texttt{lean/AuditAxioms.lean}). Every theorem uses only standard axioms within $\{\texttt{propext}, \texttt{Quot.sound}\}$ (zero \texttt{Classical.choice}, zero \texttt{sorry}, zero \texttt{native\_decide}).}
+\label{tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Lean Theorem Name} & \textbf{Formalized Statement} & \textbf{Axioms (\texttt{\#print axioms})} \\
+\midrule
+\texttt{e1\_2x4\_pos}, \texttt{e2\_2x4\_pos}, \texttt{e3\_2x4\_nonneg} & Exact SOS positivity/non-negativity of $e_1,e_2,e_3$ in \eqref{eq:e1_24} to \eqref{eq:e3_24} for $q>0$ & $\{\texttt{propext},\texttt{Quot.sound}\}$ \\
+\texttt{bloch\_I4\_ge\_third}, \texttt{e4\_2x4\_nonneg} & $3I_4 \ge 1$ and $e_4(u;t)\ge 0$ for $t=p/q \in [0,1/3]$ & $\{\texttt{propext},\texttt{Quot.sound}\}$ \\
+\texttt{ellipse\_2x4\_param}, \texttt{pt\_2x4\_strict\_interior} & $g_{2\times 4}(x(t),y(t))=0$ and strict PPT margins on $t\in(0,1/3)$ & $\{\texttt{propext},\texttt{Quot.sound}\}$ \\
+\texttt{p\_int\_2x4\_certificate} & $P_{\mathrm{int}}=(4/9,1/2)$ on $g_{2\times 4}=0$, gradient, weights, $\det Q_{2\times 4}=-16$ & Kernel reduction only \\
+\texttt{parabola\_3x3\_param} & $g_{3\times 3}(x(s),y(s))=0$ for all rational $s=p/q$ & $\{\texttt{propext},\texttt{Quot.sound}\}$ \\
+\texttt{mu\_3x3\_certificate} & $\mu=(1/9,4/9)$ on $g_{3\times 3}=0$, gradient, weights, $\det Q_{3\times 3}=-64$ & Kernel reduction only \\
+\texttt{bernstein\_3x3\_all\_nine\_positive} & Strict positivity of all 9 Bernstein polynomials on $s\in[1/4,27/100]$ & $\{\texttt{propext},\texttt{Quot.sound}\}$ \\
+\texttt{two\_state\_impossibility\_core} & $\sum p_r t_r^2 < Q\sum p_r t_r$ for $p_r>0$, $0<t_r<Q$ (Thm.~\ref{thm:conj3}(b) core) & $\{\texttt{propext},\texttt{Quot.sound}\}$ \\
+\texttt{n2\_intersection\_all\_moments\_exact} & Exact rational equality of all degree-$\le 2$ moments in Table~\ref{tab:n2cert} & Kernel reduction only \\
+\texttt{n2\_ent\_pts\_strictly\_ppt\_}\allowbreak\texttt{and\_witnessed} & Strict positivity, PPT, and $W_{2\times 4}$ negativity for $\rho_1,\rho_2,\rho_3$ & Kernel reduction only \\
+\texttt{schur\_weyl\_n2\_weights\_valid} & Positivity and normalization of $(d\pm 1)/(2d)$ for all $d\ge 2$ & $\{\texttt{propext},\texttt{Quot.sound}\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have established the exact basic-semialgebraic dichotomy for bipartite separability (Theorem~\ref{thm:dichotomy}): $\calS_{d_A,d_B}$ is a basic closed semialgebraic set in $\Herm_1(\CC^{d_A}\otimes\CC^{d_B})$ if and only if $d_A d_B \le 6$.
+Through two explicit two-dimensional symmetry-invariant slices, namely the binary octahedral slice $\Pi_{2O}$ in $\CC^2\otimes\CC^4$ and the order-36 local-Clifford Bell-diagonal slice $\Pi_{3\times 3}$ in $\CC^3\otimes\CC^3$, together with exact algebraic witness certificates (a four-line Descartes quartic proof for $2\times 4$ and an exact five-term rational Hermitian sum-of-squares identity with positive Bernstein coefficients on $[1/4, 27/100]$ for $3\times 3$), we have resolved Conjectures~I, II, and~III of Mallick and Ghosh \cite{MallickGhosh2017} unconditionally in every bipartite dimension $d_A d_B > 6$ (Theorems~\ref{thm:conj12} and~\ref{thm:conj3}(a)).
+We further disproved the two-state convex-combination formula \eqref{eq:mg19} of \cite{MallickGhosh2017} for all $n \ge 2$ (Theorem~\ref{thm:conj3}(b)), proved exact sharpness $k_{\min}(2) = 3$ via an explicit rational three-state certificate in $2\times 4$ (Theorem~\ref{thm:conj3}(c)), and clarified by Schur and Weyl duality why Conjecture~III requires the tensor-power convex hull $\calS'^{(n)}_{AB} \subsetneq \calS_{A_n B_n}$ (Theorem~\ref{thm:twirl}).
+
+\appendix
+
+\section{Explicit Algebraic Certificates and Reproducibility Guide}
+\label{app:certificates}
+
+\subsection{Explicit five-term rational Hermitian SOS basis and Bernstein expansions for \texorpdfstring{$3\times 3$}{3x3}}
+
+Define the elementary bidegree-$(2,2)$ invariants in $u=(u_0,u_1,u_2)^T \in \CC^3$ (writing $\bar{u}_j$ for the complex conjugate of $u_j$):
+\begin{align}
+  p_0(u) &:= |u_0|^4 + |u_1|^4 + |u_2|^4, &
+  p_1(u) &:= |u_0|^2|u_1|^2 + |u_1|^2|u_2|^2 + |u_2|^2|u_0|^2, \nonumber\\
+  p_2(u) &:= u_0^2\bar{u}_1\bar{u}_2 + u_1^2\bar{u}_2\bar{u}_0 + u_2^2\bar{u}_0\bar{u}_1, &
+  p_3(u) &:= \bar{u}_0^2 u_1 u_2 + \bar{u}_1^2 u_2 u_0 + \bar{u}_2^2 u_0 u_1.
+\end{align}
+For any monomial $m(u)$, let $\mathcal{O}_X(m)(u) := m(u_0,u_1,u_2) + \omega\, m(u_2,u_0,u_1) + \omega^2\, m(u_1,u_2,u_0)$ denote its $X$-eigenfunction of eigenvalue $\omega^2$ ($\omega = (-1+i\sqrt{3})/2$).
+Define the $Z$-charge-0 and $Z$-charge-1 cyclic basis polynomials
+\begin{align}
+  v_{10,0} &:= \mathcal{O}_X(|u_0|^4), &
+  v_{10,1} &:= \mathcal{O}_X(|u_0|^2|u_1|^2), \nonumber\\
+  v_{11,0} &:= \mathcal{O}_X(u_2^2\bar{u}_1\bar{u}_2), &
+  v_{11,1} &:= \mathcal{O}_X(u_2^2\bar{u}_0^2), \nonumber\\
+  v_{11,2} &:= \mathcal{O}_X(u_1 u_2 \bar{u}_1^2), &
+  v_{11,3} &:= \mathcal{O}_X(u_1 u_2 \bar{u}_0\bar{u}_2).
+\end{align}
+The five explicit polynomials entering the exact identity \eqref{eq:sos33} are:
+\begin{align}
+  Q_{00}^+(u; s) &:= 8(p_0 + p_2 + p_3) - (3s+1)^2(p_0 + 2p_1), \\
+  Q_{00}^-(u) &:= -p_0 + 2p_1 + p_2 + p_3, \\
+  Q_{10}^{(1)}(u; s) &:= (s+3)\,v_{10,1} + \omega^2(1-s)\,v_{10,0}, \\
+  Q_{11}^{(0)}(u; s) &:= \alpha_0(s)\,v_{11,0} + \alpha_1(s)\,v_{11,1} + \alpha_2(s)\,v_{11,2}, \\
+  Q_{11}^{(1)}(u; s) &:= \beta_0(s)\,v_{11,0} + \beta_1(s)\,v_{11,1} + \beta_3(s)\,v_{11,3},
+\end{align}
+with explicit quadratic coefficient polynomials in $\ZZ[\sqrt{3}, i][s]$:
+\begin{align}
+  \alpha_0(s) &= (6\sqrt{3}+12i)s^2 + (-12\sqrt{3}+32i)s + (6\sqrt{3}-12i), \\
+  \alpha_1(s) &= i(-6s^2 - 28s + 2), \\
+  \alpha_2(s) &= (9\sqrt{3}+3i)s^2 + (10\sqrt{3}-34i)s + (-3\sqrt{3}+15i), \\
+  \beta_0(s) &= -6\sqrt{3}(s-1)^2, \\
+  \beta_1(s) &= (3\sqrt{3}-3i)s^2 + (-6\sqrt{3}-2i)s + (3\sqrt{3}+5i), \\
+  \beta_3(s) &= \alpha_2(s).
+\end{align}
+
+Substituting $s = \frac{25u + 27v}{100(u+v)}$ ($u,v \ge 0$, $u+v > 0$) and multiplying each degree-$d$ factor by $(100(u+v))^d$ gives the following nine exact homogeneous integer expansions with strictly positive coefficients (formally verified in \texttt{bernstein\_3x3\_all\_nine\_positive}):
+{\small
+\begin{align*}
+  6s^2+3s-1 &: \quad 1250 u^2 + 3700 uv + 2474 v^2, \\
+  27s^3-105s^2+9s+5 &: \quad 1109375 u^3 + 2559375 u^2v \\
+  &\qquad + 1756725 uv^2 + 306941 v^3, \\
+  9s-1 &: \quad 125 u + 143 v, \\
+  3s^2+6s-1 &: \quad 6875 u^2 + 15250 uv + 8387 v^2, \\
+  1-3s &: \quad 25 u + 19 v, \\
+  103-57s+45s^2-27s^3 &: \quad 91140625 u^3 + 272630625 u^2v \\
+  &\qquad + 271849275 uv^2 + 90359059 v^3, \\
+  -81s^4-540s^3-54s^2+516s-97 &: \quad 1987109375 u^4 + 8713812500 u^3v \\
+  &\qquad + 14199206250 u^2v^2 + 10204915700 uv^3 + 2732411279 v^4, \\
+  D(s) = 81s^4-396s^3+270s^2-316s+105 &: \quad 3700390625 u^4 + 14301187500 u^3v \\
+  &\qquad + 20701353750 u^2v^2 + 13300455500 uv^3 + 3199899921 v^4, \\
+  27s^3+36s^2+27s-2 &: \quad 7421875 u^3 + 23266875 u^2v \\
+  &\qquad + 24290625 uv^2 + 8445841 v^3.
+\end{align*}
+}
+
+\subsection{Exact rational \texorpdfstring{$n = 2$}{n = 2} multi-copy convex-hull intersection certificate in \texorpdfstring{$\Pi_{2O}$}{Pi2O}}
+
+Table~\ref{tab:n2cert} records the complete exact rational certificate proving Theorem~\ref{thm:conj3}(c) ($k_{\min}(2) = 3$). Every state $\rho_\alpha = \rho_{2\times 4}(x_\alpha, y_\alpha)$ satisfies all six strict PPT hexagon inequalities in \eqref{eq:hex24} and $\Tr(W_{2\times 4}(t_\alpha)\rho_\alpha) < 0$; every state $\sigma_r = \rho_{2\times 4}(u_r, w_r)$ is the $G_{2O}$-twirl of an explicit pure product state; and all five moments $(x, y, x^2, xy, y^2)$ match identically in $\QQ$.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact rational $n=2$ convex-hull intersection certificate in $\Pi_{2O} \subset \Herm_1(\CC^2\otimes\CC^4)$: $\sum_{\alpha=1}^3 p_\alpha \rho_\alpha^{\otimes 2} = \sum_{r=1}^4 q_r \sigma_r^{\otimes 2}$.}
+\label{tab:n2cert}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{State} & \textbf{Coordinates $(x, y)$} & \textbf{Exact Rational Weight} & \textbf{Certificate} \\
+\midrule
+$\rho_1 \in \calPt$ & $(841/2643,\, 900001/1321500)$ & $619712163575741629783 / 848512659951990612976$ & Strict PPT; $W_{2\times 4}(1/30) < 0$ \\
+$\rho_2 \in \calPt$ & $(25/99,\, 36001/49500)$ & $171022436748358267545 / 848512659951990612976$ & Strict PPT; $W_{2\times 4}(1/6) < 0$ \\
+$\rho_3 \in \calPt$ & $(49/267,\, 266667/356000)$ & $3611128726743169728 / 53032041246999413311$ & Strict PPT; $W_{2\times 4}(3/10) < 0$ \\
+\midrule
+$\sigma_1 \in \calS$ & $(1/2,\, 1/2)$ & $13994467064673436 / 265160206234997066555$ & Product $|0,0\rangle$ \\
+$\sigma_2 \in \calS$ & $(1/3,\, 2/3)$ & $12484353091872418610657 / 53032041246999413311000$ & Curve \eqref{eq:curve24}, $t = 0$ \\
+$\sigma_3 \in \calS$ & $(49/162,\, 25/36)$ & $218921614921091859372 / 348895008203943508625$ & Curve \eqref{eq:curve24}, $t = 1/15$ \\
+$\sigma_4 \in \calS$ & $(121/603,\, 50/67)$ & $7268803793708097388599 / 53032041246999413311000$ & Curve \eqref{eq:curve24}, $t = 4/15$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproduction instructions}
+
+All verification scripts, tests, figure generators, and Lean~4.36.0 files are publicly archived under the MIT license at \url{https://github.com/lluiseriksson/separable-basic-semialgebraic}. To reproduce all verification layers from the repository root:
+\begin{enumerate}[leftmargin=2em]
+  \item Exact zero-float symbolic verification and AST $(0,0,0)$ self-check:\\ \texttt{python verify/verify\_zero\_float.py} (prints \texttt{ZERO\_FLOAT\_ALL\_PASS}).
+  \item Independent 50-digit \texttt{mpmath} numerical verification:\\ \texttt{python verify/hp\_check.py} (prints \texttt{HP\_ALL\_PASS}).
+  \item Test suite including adversarial negative controls:\\ \texttt{pytest -W error -v}.
+  \item TeX parity and formatting audit:\\ \texttt{python verify/check\_tex\_parity.py}.
+  \item Lean~4.36.0 \texttt{Init}-only build and axiom audit:\\ \texttt{cd lean \&\& lake build}\\ \texttt{lake env lean -DwarningAsError=true AuditAxioms.lean}.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Werner1989}
+R.~F. Werner,
+``Quantum states with Einstein-Podolsky-Rosen correlations admitting a hidden-variable model,''
+\emph{Phys.\ Rev.\ A} \textbf{40}, 4277 (1989).
+
+\bibitem{Peres1996}
+A.~Peres,
+``Separability criterion for density matrices,''
+\emph{Phys.\ Rev.\ Lett.} \textbf{77}, 1413 (1996).
+
+\bibitem{Horodecki1996}
+M.~Horodecki, P.~Horodecki, and R.~Horodecki,
+``Separability of mixed states: necessary and sufficient conditions,''
+\emph{Phys.\ Lett.\ A} \textbf{223}, 1 (1996).
+
+\bibitem{Horodecki1997}
+P.~Horodecki,
+``Separability criterion and inseparable mixed states with positive partial transposition,''
+\emph{Phys.\ Lett.\ A} \textbf{232}, 333 (1997).
+
+\bibitem{Gurvits2003}
+L.~Gurvits,
+``Classical deterministic complexity of Edmonds' problem and quantum entanglement,''
+in \emph{Proc.\ 35th Annual ACM Symposium on Theory of Computing (STOC)}, pp.\ 10 to 19 (2003).
+
+\bibitem{Baumgartner2007}
+B.~Baumgartner, B.~C. Hiesmayr, and H.~Narnhofer,
+``A special simplex in the state space for entangled qudits,''
+\emph{J.\ Phys.\ A: Math.\ Theor.} \textbf{40}, 7919 (2007).
+
+\bibitem{Augusiak2008}
+R.~Augusiak, M.~Demianowicz, and P.~Horodecki,
+``Universal observable detecting all two-qubit entanglement and determinant-based separability tests,''
+\emph{Phys.\ Rev.\ A} \textbf{77}, 030301(R) (2008).
+
+\bibitem{Horodecki2009}
+R.~Horodecki, P.~Horodecki, M.~Horodecki, and K.~Horodecki,
+``Quantum entanglement,''
+\emph{Rev.\ Mod.\ Phys.} \textbf{81}, 865 (2009).
+
+\bibitem{Buscemi2012}
+F.~Buscemi,
+``All entangled quantum states are nonlocal,''
+\emph{Phys.\ Rev.\ Lett.} \textbf{108}, 200401 (2012).
+
+\bibitem{Branciard2013}
+C.~Branciard, D.~Rosset, Y.-C. Liang, and N.~Gisin,
+``Measurement-device-independent entanglement witnesses for all entangled quantum states,''
+\emph{Phys.\ Rev.\ Lett.} \textbf{110}, 060405 (2013).
+
+\bibitem{MallickGhosh2017}
+A.~Mallick and S.~Ghosh,
+``Witnessing entanglement in a measurement-device-independent way,''
+\emph{Phys.\ Rev.\ A} \textbf{96}, 052323 (2017); arXiv:1506.03985.
+
+\bibitem{Fawzi2021}
+H.~Fawzi,
+``The set of separable states has no finite semidefinite representation except in dimension $3\times 2$,''
+\emph{Commun.\ Math.\ Phys.} \textbf{386}, 1319 to 1342 (2021).
+
+\end{thebibliography}
+
+\end{document}

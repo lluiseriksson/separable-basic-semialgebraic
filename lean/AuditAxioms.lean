@@ -1,0 +1,17 @@
+import SeparableDichotomy
+
+#print axioms SeparableDichotomy.e1_2x4_pos
+#print axioms SeparableDichotomy.e2_2x4_pos
+#print axioms SeparableDichotomy.e3_2x4_nonneg
+#print axioms SeparableDichotomy.bloch_I4_ge_third
+#print axioms SeparableDichotomy.e4_2x4_nonneg
+#print axioms SeparableDichotomy.ellipse_2x4_param
+#print axioms SeparableDichotomy.pt_2x4_strict_interior
+#print axioms SeparableDichotomy.p_int_2x4_certificate
+#print axioms SeparableDichotomy.parabola_3x3_param
+#print axioms SeparableDichotomy.mu_3x3_certificate
+#print axioms SeparableDichotomy.bernstein_3x3_all_nine_positive
+#print axioms SeparableDichotomy.two_state_impossibility_core
+#print axioms SeparableDichotomy.n2_intersection_all_moments_exact
+#print axioms SeparableDichotomy.n2_ent_pts_strictly_ppt_and_witnessed
+#print axioms SeparableDichotomy.schur_weyl_n2_weights_valid

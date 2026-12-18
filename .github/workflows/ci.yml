@@ -1,0 +1,70 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install sympy mpmath pytest numpy
+      - name: Layer 1 - Exact zero-float symbolic verification
+        run: python verify/verify_zero_float.py
+      - name: Layer 2 - 50-digit mpmath verification
+        run: python verify/hp_check.py
+      - name: Layer 3 - Pytest suite with adversarial negative controls
+        run: pytest -W error -v
+      - name: Layer 5a - TeX parity and branding audit
+        run: python verify/check_tex_parity.py
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Lean 4.36.0 Init-only formalization and audit axioms
+        run: |
+          cd lean
+          lake build
+          lake env lean -DwarningAsError=true AuditAxioms.lean > audit_out.txt
+          cat audit_out.txt
+          python3 - << 'EOF'
+          import re
+          from pathlib import Path
+
+          out = Path("audit_out.txt").read_text(encoding="utf-8")
+          lean_src = Path("SeparableDichotomy.lean").read_text(encoding="utf-8")
+          thms = set(re.findall(r"^\s*theorem\s+([A-Za-z0-9_]+)\b", lean_src, re.M))
+          allowed = {"propext", "Quot.sound"}
+
+          audited = set()
+          for line in out.splitlines():
+              m_no = re.fullmatch(r"'(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)' does not depend on any axioms", line.strip())
+              m_ax = re.fullmatch(r"'(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)' depends on axioms: \[([^\]]*)\]", line.strip())
+              if m_no:
+                  audited.add(m_no.group(1))
+              elif m_ax:
+                  name = m_ax.group(1)
+                  axs = {a.strip() for a in m_ax.group(2).split(",") if a.strip()}
+                  assert axs <= allowed, f"Unexpected axioms for {name}: {axs}"
+                  audited.add(name)
+
+          assert audited == thms, f"Audit mismatch: missing={thms - audited}, extra={audited - thms}"
+          print(f"LEAN_AXIOM_AUDIT_PASS: {len(audited)} theorems verified within {sorted(allowed)}")
+          EOF
